@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class 12 Academic Hub // Interactive STEM 3D Vault (PCM & Bio)</title>
+
+  <!-- Modern Typography Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- KaTeX Engine for Native, Textbook-Grade Mathematical Equation Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="initMathRenderer()"></script>
+
+  <!-- Three.js for Real-Time Interactive 3D WebGL Simulations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --bg-card: rgba(18, 22, 36, 0.75);
+      --bg-card-hover: rgba(26, 32, 52, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(99, 102, 241, 0.35);
+      --phy-accent: #38bdf8;
+      --phy-glow: rgba(56, 189, 248, 0.25);
+      --chem-accent: #34d399;
+      --chem-glow: rgba(52, 211, 153, 0.25);
+      --math-accent: #f472b6;
+      --math-glow: rgba(244, 114, 182, 0.25);
+      --bio-accent: #fbbf24;
+      --bio-glow: rgba(251, 191, 36, 0.25);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    /* Ambient Fluid Background Canvas */
+    #ambient-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Sticky Glass Navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 9, 14, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.9rem 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.45);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      list-style: none;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.22s ease;
+      text-decoration: none;
+    }
+
+    .nav-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(99, 102, 241, 0.18);
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    .nav-badge-pill {
+      font-size: 0.65rem;
+      background: var(--phy-accent);
+      color: #04101e;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .badge-chem { background: var(--chem-accent); }
+    .badge-math { background: var(--math-accent); }
+    .badge-bio { background: var(--bio-accent); }
+
+    /* SPA Views */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       HERO & SUBJECT GRID
+       ========================================================================= */
+    .hero-banner {
+      max-width: 1200px;
+      margin: 3.5rem auto 2.5rem;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.35rem 1.1rem;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2.4rem, 5vw, 4.1rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -1.2px;
+      margin-bottom: 1.2rem;
+      background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      max-width: 740px;
+      margin: 0 auto 2.2rem;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      color: #fff;
+      font-weight: 600;
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-chem {
+      background: linear-gradient(135deg, #059669, #34d399);
+      box-shadow: 0 8px 24px rgba(52, 211, 153, 0.35);
+    }
+    .btn-math {
+      background: linear-gradient(135deg, #db2777, #f472b6);
+      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.35);
+    }
+    .btn-bio {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+      box-shadow: 0 8px 24px rgba(251, 191, 36, 0.35);
+      color: #1e1b10;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Cards Grid */
+    .subject-section {
+      max-width: 1240px;
+      margin: 2rem auto 5rem;
+      padding: 0 1.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.6rem;
+    }
+
+    .subject-card {
+      position: relative;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 290px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .subject-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: transparent;
+      transition: background 0.3s ease;
+    }
+
+    .subject-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-6px);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-phy::before { background: var(--phy-accent); }
+    .card-phy:hover { border-color: rgba(56, 189, 248, 0.4); box-shadow: 0 20px 45px rgba(56, 189, 248, 0.15); }
+    .card-chem::before { background: var(--chem-accent); }
+    .card-chem:hover { border-color: rgba(52, 211, 153, 0.4); box-shadow: 0 20px 45px rgba(52, 211, 153, 0.15); }
+    .card-math::before { background: var(--math-accent); }
+    .card-math:hover { border-color: rgba(244, 114, 182, 0.4); box-shadow: 0 20px 45px rgba(244, 114, 182, 0.15); }
+    .card-bio::before { background: var(--bio-accent); }
+    .card-bio:hover { border-color: rgba(251, 191, 36, 0.4); box-shadow: 0 20px 45px rgba(251, 191, 36, 0.15); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-active-phy { background: rgba(56, 189, 248, 0.16); color: var(--phy-accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .status-active-chem { background: rgba(52, 211, 153, 0.16); color: var(--chem-accent); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .status-active-math { background: rgba(244, 114, 182, 0.16); color: var(--math-accent); border: 1px solid rgba(244, 114, 182, 0.35); }
+    .status-active-bio { background: rgba(251, 191, 36, 0.16); color: var(--bio-accent); border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .card-title {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .action-prompt-phy { color: var(--phy-accent); display: flex; align-items: center; gap: 6px; }
+    .action-prompt-chem { color: var(--chem-accent); display: flex; align-items: center; gap: 6px; }
+    .action-prompt-math { color: var(--math-accent); display: flex; align-items: center; gap: 6px; }
+    .action-prompt-bio { color: var(--bio-accent); display: flex; align-items: center; gap: 6px; }
+
+    /* =========================================================================
+       ACADEMIC VAULT LAYOUT & 3D SIMULATORS
+       ========================================================================= */
+    .vault-viewport {
+      max-width: 1260px;
+      margin: 1.5rem auto 5rem;
+      padding: 0 1.5rem;
+    }
+
+    .vault-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateX(-3px);
+    }
+
+    /* Sticky Quick Jump Bar */
+    .unit-quick-nav {
+      position: sticky;
+      top: 72px;
+      z-index: 90;
+      background: rgba(12, 16, 26, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.4rem 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      overflow-x: auto;
+      margin-bottom: 2.4rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+
+    .unit-quick-nav::-webkit-scrollbar { height: 3px; }
+    .unit-quick-nav::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+    }
+
+    .quick-link {
+      white-space: nowrap;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .quick-link:hover, .quick-link.active { color: #fff; background: rgba(56, 189, 248, 0.2); }
+    .quick-link-chem:hover, .quick-link-chem.active { color: #fff; background: rgba(52, 211, 153, 0.22); }
+    .quick-link-math:hover, .quick-link-math.active { color: #fff; background: rgba(244, 114, 182, 0.22); }
+    .quick-link-bio:hover, .quick-link-bio.active { color: #fff; background: rgba(251, 191, 36, 0.22); }
+
+    /* Theory Unit Container */
+    .unit-container {
+      margin-bottom: 3.2rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.2rem;
+      scroll-margin-top: 140px;
+    }
+
+    .unit-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 1.8rem;
+      padding-bottom: 1.8rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .unit-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--phy-accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .unit-badge-chem { color: var(--chem-accent); background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.28); }
+    .unit-badge-math { color: var(--math-accent); background: rgba(244, 114, 182, 0.12); border-color: rgba(244, 114, 182, 0.28); }
+    .unit-badge-bio { color: var(--bio-accent); background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.28); }
+
+    .unit-header-title {
+      font-family: var(--font-heading);
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.6rem;
+      color: #ffffff;
+    }
+
+    .unit-summary-desc {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Embedded 3D Canvas Cards */
+    .lab-card {
+      background: rgba(10, 14, 24, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .lab-card-chem { border-color: rgba(52, 211, 153, 0.25); }
+    .lab-card-math { border-color: rgba(244, 114, 182, 0.25); }
+    .lab-card-bio { border-color: rgba(251, 191, 36, 0.25); }
+
+    .lab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .lab-title {
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lab-tag {
+      font-size: 0.68rem;
+      color: var(--phy-accent);
+      font-family: var(--font-mono);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .lab-tag-chem { color: var(--chem-accent); background: rgba(52, 211, 153, 0.14); }
+    .lab-tag-math { color: var(--math-accent); background: rgba(244, 114, 182, 0.14); }
+    .lab-tag-bio { color: var(--bio-accent); background: rgba(251, 191, 36, 0.14); }
+
+    .canvas-3d-wrapper {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      background: radial-gradient(circle at center, #0c1528 0%, #020409 100%);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .canvas-3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    .canvas-3d:active { cursor: grabbing; }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      color: #cbd5e1;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 2px 7px;
+      border-radius: 4px;
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Content Cards */
+    .chapter-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      padding: 1.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chapter-card:last-child { margin-bottom: 0; }
+
+    .chapter-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-chem { color: #34d399; }
+    .title-math { color: #f472b6; }
+    .title-bio { color: #fbbf24; }
+
+    .point-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .point-item {
+      position: relative;
+      padding-left: 1.4rem;
+      font-size: 0.94rem;
+      color: #cbd5e1;
+    }
+
+    .point-item::before {
+      content: '▹';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--phy-accent);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .point-item-chem::before { color: var(--chem-accent); }
+    .point-item-math::before { color: var(--math-accent); }
+    .point-item-bio::before { color: var(--bio-accent); }
+
+    /* KaTeX Callouts */
+    .formula-callout {
+      background: rgba(14, 20, 36, 0.92);
+      border-left: 3px solid var(--phy-accent);
+      padding: 0.95rem 1.3rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 0.75rem 0 0.35rem;
+      font-size: 0.93rem;
+      color: #f1f5f9;
+      overflow-x: auto;
+      line-height: 1.9;
+    }
+
+    .formula-callout-chem { border-left-color: var(--chem-accent); }
+    .formula-callout-math { border-left-color: var(--math-accent); }
+    .formula-callout-bio { border-left-color: var(--bio-accent); }
+
+    .formula-callout strong {
+      color: var(--phy-accent);
+      font-family: var(--font-body);
+      margin-right: 8px;
+    }
+
+    .formula-callout-chem strong { color: var(--chem-accent); }
+    .formula-callout-math strong { color: var(--math-accent); }
+    .formula-callout-bio strong { color: var(--bio-accent); }
+
+    /* KaTeX Adjustments */
+    .katex { font-size: 1.05em !important; color: #f8fafc; }
+    .katex-display { margin: 0.4em 0 !important; }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-glow);
+      backdrop-filter: blur(20px);
+      padding: 1rem 1.4rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      animation: slideToast 0.3s ease forwards;
+    }
+
+    @keyframes slideToast {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 960px) {
+      .unit-hero-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .top-nav { padding: 0.8rem 1.2rem; }
+      .nav-links { gap: 0.2rem; }
+      .nav-btn { padding: 0.4rem 0.65rem; font-size: 0.78rem; }
+      .unit-container { padding: 1.4rem; }
+      .hero-title { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dynamic Ambient Fluid Background Canvas -->
+  <canvas id="ambient-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Top Glass Navigation Bar -->
+    <header class="top-nav">
+      <div class="brand-logo" onclick="navigateTo('home')">
+        <div class="brand-badge">12</div>
+        <div class="brand-text">
+          <h1>ACADEMIC HUB</h1>
+          <p>CBSE Senior Secondary STEM Portal</p>
+        </div>
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li>
+            <button class="nav-btn active" id="nav-home" onclick="navigateTo('home')">
+              <span>Home</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" id="nav-physics" onclick="navigateTo('physics')">
+              <span>Physics</span>
+              <span class="nav-badge-pill">9 3D</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" id="nav-chemistry" onclick="navigateTo('chemistry')">
+              <span>Chemistry</span>
+              <span class="nav-badge-pill badge-chem">10 3D</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" id="nav-maths" onclick="navigateTo('maths')">
+              <span>Maths</span>
+              <span class="nav-badge-pill badge-math">6 3D</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-btn" id="nav-biology" onclick="navigateTo('biology')">
+              <span>Biology</span>
+              <span class="nav-badge-pill badge-bio">5 3D</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- ===================================================================
+         VIEW 1: HOME PAGE
+         =================================================================== -->
+    <main id="view-home" class="view-section active">
+      <section class="hero-banner">
+        <div class="hero-tag">
+          <span>✨ Complete Class 12 Senior Secondary STEM Suite</span>
+        </div>
+        <h1 class="hero-title">Master Your Syllabus with Ultra-HD Clarity</h1>
+        <p class="hero-subtitle">
+          Interactive 3D concept visualizers, real textbook-grade rendered mathematical equations, and verified NCERT exam focus points across Physics, Chemistry, Mathematics, and Biology.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="navigateTo('physics')">
+            <span>Explore Physics (9 3D Labs)</span>
+            <span>→</span>
+          </button>
+          <button class="btn-primary btn-chem" onclick="navigateTo('chemistry')">
+            <span>Explore Chemistry (10 3D Labs)</span>
+            <span>→</span>
+          </button>
+          <button class="btn-primary btn-math" onclick="navigateTo('maths')">
+            <span>Explore Maths (6 3D Labs)</span>
+            <span>→</span>
+          </button>
+          <button class="btn-primary btn-bio" onclick="navigateTo('biology')">
+            <span>Explore Biology (5 3D Labs)</span>
+            <span>→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Subject Catalog Cards -->
+      <section class="subject-section" id="subject-grid-anchor">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Core Academic Modules</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Select any subject to enter its dedicated theory vault & interactive 3D visualizers</p>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary);">SESSION 2025–26</span>
+        </div>
+
+        <div class="cards-grid">
+          <!-- PHYSICS CARD -->
+          <div class="subject-card card-phy" onclick="navigateTo('physics')">
+            <div>
+              <div class="card-top">
+                <div class="card-icon" style="color: var(--phy-accent);">⚡</div>
+                <span class="status-badge status-active-phy">Active • 9 3D Labs</span>
+              </div>
+              <h3 class="card-title">Physics Theory Vault</h3>
+              <p class="card-desc">
+                Electrostatics, Current, Magnetism, EMI/AC, Optics, Modern Physics, and Semiconductors with real-time 3D simulation models.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span style="color: var(--text-muted);">14 Chapters • Real Equations</span>
+              <span class="action-prompt-phy">Open Vault →</span>
+            </div>
+          </div>
+
+          <!-- CHEMISTRY CARD -->
+          <div class="subject-card card-chem" onclick="navigateTo('chemistry')">
+            <div>
+              <div class="card-top">
+                <div class="card-icon" style="color: var(--chem-accent);">🧪</div>
+                <span class="status-badge status-active-chem">Active • 10 3D Labs</span>
+              </div>
+              <h3 class="card-title">Chemistry Theory Vault</h3>
+              <p class="card-desc">
+                Solutions, Electrochemistry, Kinetics, d & f Block, Coordination Complexes, Organic Reaction Mechanisms, and Biomolecules.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span style="color: var(--text-muted);">10 Units • 3D Molecular Engines</span>
+              <span class="action-prompt-chem">Open Vault →</span>
+            </div>
+          </div>
+
+          <!-- MATHEMATICS CARD -->
+          <div class="subject-card card-math" onclick="navigateTo('maths')">
+            <div>
+              <div class="card-top">
+                <div class="card-icon" style="color: var(--math-accent);">📐</div>
+                <span class="status-badge status-active-math">Active • 6 3D Labs</span>
+              </div>
+              <h3 class="card-title">Mathematics Vault</h3>
+              <p class="card-desc">
+                Relations, Matrices, Determinants, Differential & Integral Calculus, 3D Vector Geometry, LPP, and Bayes' Probability.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span style="color: var(--text-muted);">Units I–VI • 3D Geometry</span>
+              <span class="action-prompt-math">Open Vault →</span>
+            </div>
+          </div>
+
+          <!-- BIOLOGY CARD -->
+          <div class="subject-card card-bio" onclick="navigateTo('biology')">
+            <div>
+              <div class="card-top">
+                <div class="card-icon" style="color: var(--bio-accent);">🧬</div>
+                <span class="status-badge status-active-bio">Active • 5 3D Labs</span>
+              </div>
+              <h3 class="card-title">Biology Vault</h3>
+              <p class="card-desc">
+                Plant & Human Reproduction, Mendelian Genetics, Molecular Basis (DNA/RNA), Human Health, Microbes, and Recombinant Biotechnology.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span style="color: var(--text-muted);">Units VI–X • 3D Bio-Sims</span>
+              <span class="action-prompt-bio">Open Vault →</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         VIEW 2: PHYSICS CONTENT & 9 DEDICATED 3D LABS
+         =================================================================== -->
+    <main id="view-physics" class="view-section">
+      <div class="vault-viewport">
+        <div class="vault-topbar">
+          <button class="back-btn" onclick="navigateTo('home')">
+            <span>←</span>
+            <span>Back to Home</span>
+          </button>
+          <div style="text-align: right;">
+            <h2 style="font-family: var(--font-heading); font-size: 1.4rem;">Physics Master Vault</h2>
+            <p style="font-size: 0.8rem; color: var(--phy-accent);">Complete Class 12 Syllabus • 9 Embedded 3D Simulations</p>
+          </div>
+        </div>
+
+        <div class="unit-quick-nav">
+          <a href="#p-unit-1" class="quick-link active">Unit I: Electrostatics</a>
+          <a href="#p-unit-2" class="quick-link">Unit II: Current</a>
+          <a href="#p-unit-3" class="quick-link">Unit III: Magnetism</a>
+          <a href="#p-unit-4" class="quick-link">Unit IV: EMI & AC</a>
+          <a href="#p-unit-5" class="quick-link">Unit V: EM Waves</a>
+          <a href="#p-unit-6" class="quick-link">Unit VI: Optics</a>
+          <a href="#p-unit-7" class="quick-link">Unit VII: Dual Nature</a>
+          <a href="#p-unit-8" class="quick-link">Unit VIII: Atoms & Nuclei</a>
+          <a href="#p-unit-9" class="quick-link">Unit IX: Semiconductors</a>
+        </div>
+
+        <!-- PHYSICS UNITS I–IX (Summary Layout) -->
+        <section class="unit-container" id="p-unit-1">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT I • 16 MARKS WEIGHTAGE</span>
+              <h2 class="unit-header-title">Electrostatics</h2>
+              <p class="unit-summary-desc">
+                Stationary electric charges, Coulombic inverse-square forces, electric dipole fields, Gauss's flux theorem, and parallel plate capacitors with dielectrics.
+              </p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">🔴🔵 3D Electric Dipole Field</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-dipole" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Key Equations & Formulations</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Coulomb's Law:</strong> $$F = \frac{1}{4\pi\varepsilon_0}\frac{|q_1 q_2|}{r^2}, \qquad \Phi_E = \oint \vec{E}\cdot d\vec{A} = \frac{q_{\text{enclosed}}}{\varepsilon_0}$$</li>
+              <li class="point-item"><strong>Capacitance with Dielectric ($K$):</strong> $$C = \frac{K \varepsilon_0 A}{d}, \qquad U = \frac{1}{2}CV^2 = \frac{Q^2}{2C}$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="unit-container" id="p-unit-2">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT II • CURRENT ELECTRICITY</span>
+              <h2 class="unit-header-title">Current Electricity</h2>
+              <p class="unit-summary-desc">Electron drift mechanisms, Ohm's law, temperature dependence of resistivity, cell EMF, and Kirchhoff's loop rules.</p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">⚡ 3D Electron Drift in Lattice</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-drift" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Drift Velocity & Circuit Laws</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Current & Drift:</strong> $$I = n e A v_d, \qquad v_d = -\frac{eE\tau}{m}, \qquad \text{Wheatstone: } \frac{P}{Q} = \frac{R}{S}$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="unit-container" id="p-unit-3">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT III • MAGNETISM</span>
+              <h2 class="unit-header-title">Magnetic Effects of Current</h2>
+              <p class="unit-summary-desc">Lorentz magnetic force, Biot-Savart law, solenoid field loops, and moving coil galvanometers.</p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">🧲 3D Solenoid Magnetic Field</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-solenoid" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Biot-Savart & Ampere's Rule</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Magnetic Field:</strong> $$d\vec{B} = \frac{\mu_0}{4\pi}\frac{I(d\vec{l}\times\hat{r})}{r^2}, \qquad B_{\text{solenoid}} = \mu_0 n I$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="unit-container" id="p-unit-4">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT IV • EMI & AC</span>
+              <h2 class="unit-header-title">EMI & Alternating Current</h2>
+              <p class="unit-summary-desc">Faraday's induction, Lenz's law, series LCR resonance, and rotating AC generator coils.</p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">🔄 3D Rotating AC Armature</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-acgen" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Inductance & LCR Resonance</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Resonant Frequency:</strong> $$f_r = \frac{1}{2\pi\sqrt{LC}}, \qquad Z = \sqrt{R^2 + (X_L - X_C)^2}$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="unit-container" id="p-unit-5">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT V • EM WAVES</span>
+              <h2 class="unit-header-title">Electromagnetic Waves</h2>
+              <p class="unit-summary-desc">Displacement current, transverse mutually perpendicular $\vec{E} \perp \vec{B}$ oscillations, and speed of light.</p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">🌊 3D Transverse EM Wave</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-emwave" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Wave Equation</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Maxwell Speed:</strong> $$c = \frac{1}{\sqrt{\mu_0\varepsilon_0}} = \frac{E_0}{B_0} \approx 3 \times 10^8\text{ m/s}, \qquad I_d = \varepsilon_0\frac{d\Phi_E}{dt}$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="unit-container" id="p-unit-6">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT VI • OPTICS (18 MARKS)</span>
+              <h2 class="unit-header-title">Optics (Ray & Wave)</h2>
+              <p class="unit-summary-desc">Total internal reflection, lens maker's formula, prism dispersion, and Young's double-slit interference.</p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">🌈 3D Prism Dispersion</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-prism" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Lens Maker & Interference</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Formulas:</strong> $$\frac{1}{f} = (n-1)\left(\frac{1}{R_1}-\frac{1}{R_2}\right), \qquad \beta = \frac{\lambda D}{d}$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="unit-container" id="p-unit-7">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT VII • DUAL NATURE</span>
+              <h2 class="unit-header-title">Dual Nature of Radiation</h2>
+              <p class="unit-summary-desc">Photoelectric emission, stopping potential, and de-Broglie quantum matter waves.</p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">☀️ 3D Photoelectric Emission</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-photo" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Einstein Photoelectric Equation</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Quantized Energy:</strong> $$K_{\max} = h\nu - \Phi_0 = eV_0, \qquad \lambda = \frac{h}{p} = \frac{1.227}{\sqrt{V}}\text{ nm}$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="unit-container" id="p-unit-8">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT VIII • ATOMS & NUCLEI</span>
+              <h2 class="unit-header-title">Atoms and Nuclei</h2>
+              <p class="unit-summary-desc">Bohr's quantized hydrogen orbital model, Rydberg formula, mass defect, and binding energy per nucleon.</p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">⚛️ 3D Bohr Hydrogen Atom</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-bohr" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Bohr Orbitals & Mass Defect</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Energy Levels:</strong> $$E_n = -\frac{13.6}{n^2}\text{ eV}, \qquad E_b = \Delta m \times 931.5\text{ MeV}$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="unit-container" id="p-unit-9">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge">UNIT IX • SEMICONDUCTORS</span>
+              <h2 class="unit-header-title">Electronic Devices</h2>
+              <p class="unit-summary-desc">Energy bands, p-n junction diode depletion barrier, forward/reverse biasing, and rectifiers.</p>
+            </div>
+            <div class="lab-card">
+              <div class="lab-header">
+                <span class="lab-title">🔌 3D p-n Junction Depletion Barrier</span>
+                <span class="lab-tag">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-pn" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title">Semiconductor Fundamentals</h3>
+            <ul class="point-list">
+              <li class="point-item"><strong>Carrier Law:</strong> $$n_e \cdot n_h = n_i^2, \qquad \eta_{\text{full-wave}} \approx 81.2\%$$</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================================
+         VIEW 3: CHEMISTRY CONTENT & 10 DEDICATED 3D MOLECULAR LABS
+         =================================================================== -->
+    <main id="view-chemistry" class="view-section">
+      <div class="vault-viewport">
+        <div class="vault-topbar">
+          <button class="back-btn" onclick="navigateTo('home')">
+            <span>←</span>
+            <span>Back to Home</span>
+          </button>
+          <div style="text-align: right;">
+            <h2 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--chem-accent);">Chemistry Master Vault</h2>
+            <p style="font-size: 0.8rem; color: var(--chem-accent);">Units 1–10 • 10 Embedded 3D Molecular Simulations</p>
+          </div>
+        </div>
+
+        <div class="unit-quick-nav">
+          <a href="#c-unit-1" class="quick-link quick-link-chem active">Unit 1: Solutions</a>
+          <a href="#c-unit-2" class="quick-link quick-link-chem">Unit 2: Electrochemistry</a>
+          <a href="#c-unit-3" class="quick-link quick-link-chem">Unit 3: Kinetics</a>
+          <a href="#c-unit-4" class="quick-link quick-link-chem">Unit 4: d & f Block</a>
+          <a href="#c-unit-5" class="quick-link quick-link-chem">Unit 5: Coordination</a>
+          <a href="#c-unit-6" class="quick-link quick-link-chem">Unit 6: Haloalkanes</a>
+          <a href="#c-unit-7" class="quick-link quick-link-chem">Unit 7: Alcohols & Phenols</a>
+          <a href="#c-unit-8" class="quick-link quick-link-chem">Unit 8: Aldehydes & Ketones</a>
+          <a href="#c-unit-9" class="quick-link quick-link-chem">Unit 9: Amines</a>
+          <a href="#c-unit-10" class="quick-link quick-link-chem">Unit 10: Biomolecules</a>
+        </div>
+
+        <!-- CHEM UNIT 1: SOLUTIONS -->
+        <section class="unit-container" id="c-unit-1">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-chem">UNIT 1 • SOLUTIONS (7 MARKS)</span>
+              <h2 class="unit-header-title">Solutions</h2>
+              <p class="unit-summary-desc">Raoult's law, colligative properties (RLVP, boiling elevation, freezing depression, osmotic pressure), van 't Hoff factor $i$, and abnormal molecular masses.</p>
+            </div>
+            <div class="lab-card lab-card-chem">
+              <div class="lab-header">
+                <span class="lab-title">💧 3D Solvation Shell ($\text{Na}^+$ in $\text{H}_2\text{O}$)</span>
+                <span class="lab-tag lab-tag-chem">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-solvation" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title title-chem">Colligative Properties & Raoult's Law</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-chem"><strong>Four Properties:</strong> $\Delta T_b = i K_b m, \quad \Delta T_f = i K_f m, \quad \Pi = i C R T, \quad \frac{p_1^\circ - p_1}{p_1^\circ} = i x_2$</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- CHEM UNIT 2: ELECTROCHEMISTRY -->
+        <section class="unit-container" id="c-unit-2">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-chem">UNIT 2 • ELECTROCHEMISTRY (9 MARKS)</span>
+              <h2 class="unit-header-title">Electrochemistry</h2>
+              <p class="unit-summary-desc">Daniell galvanic cell, Nernst equation for non-standard cells, Kohlrausch's law, molar conductivity $\Lambda_m$, and fuel cells.</p>
+            </div>
+            <div class="lab-card lab-card-chem">
+              <div class="lab-header">
+                <span class="lab-title">⚡ 3D Daniell Galvanic Cell</span>
+                <span class="lab-tag lab-tag-chem">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-daniell" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title title-chem">Nernst Equation & Gibbs Energy</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-chem"><strong>Equations:</strong> $$E_{\text{cell}} = E^\circ_{\text{cell}} - \frac{0.0591}{n}\log_{10} Q, \qquad \Delta G^\circ = -nFE^\circ_{\text{cell}} = -2.303 RT \log K_c$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- CHEM UNIT 3: KINETICS -->
+        <section class="unit-container" id="c-unit-3">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-chem">UNIT 3 • KINETICS (7 MARKS)</span>
+              <h2 class="unit-header-title">Chemical Kinetics</h2>
+              <p class="unit-summary-desc">Integrated rate laws, half-life periods, Arrhenius equation, activation energy $E_a$, and collision theory.</p>
+            </div>
+            <div class="lab-card lab-card-chem">
+              <div class="lab-header">
+                <span class="lab-title">💥 3D Activation Collision Complex</span>
+                <span class="lab-tag lab-tag-chem">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-collision" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title title-chem">Integrated Rate Laws</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-chem"><strong>First Order:</strong> $$k = \frac{2.303}{t}\log_{10}\frac{[R]_0}{[R]}, \qquad t_{1/2} = \frac{0.693}{k}, \qquad \log\frac{k_2}{k_1} = \frac{E_a}{2.303R}\left[\frac{T_2 - T_1}{T_1 T_2}\right]$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- CHEM UNIT 4: d & f BLOCK -->
+        <section class="unit-container" id="c-unit-4">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-chem">UNIT 4 • d & f BLOCK (7 MARKS)</span>
+              <h2 class="unit-header-title">d and f Block Elements</h2>
+              <p class="unit-summary-desc">Electronic configurations, transition trends, spin-only magnetic moments ($\mu = \sqrt{n(n+2)}$ BM), Lanthanoid contraction, and $\text{K}_2\text{Cr}_2\text{O}_7 / \text{KMnO}_4$.</p>
+            </div>
+            <div class="lab-card lab-card-chem">
+              <div class="lab-header">
+                <span class="lab-title">🔮 3D Transition Metal d-Orbital</span>
+                <span class="lab-tag lab-tag-chem">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-d-orbital" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title title-chem">Magnetic Moment & Oxidizing Action</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-chem"><strong>Formulas:</strong> $$\mu_s = \sqrt{n(n+2)}\text{ B.M.}, \qquad \text{Cr}_2\text{O}_7^{2-} + 14\text{H}^+ + 6e^- \rightarrow 2\text{Cr}^{3+} + 7\text{H}_2\text{O}$$</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- CHEM UNIT 5: COORDINATION -->
+        <section class="unit-container" id="c-unit-5">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-chem">UNIT 5 • COORDINATION (7 MARKS)</span>
+              <h2 class="unit-header-title">Coordination Compounds</h2>
+              <p class="unit-summary-desc">Werner's theory, IUPAC rules, VBT hybridization, and Crystal Field Theory ($\Delta_o$ and $\Delta_t$ splitting).</p>
+            </div>
+            <div class="lab-card lab-card-chem">
+              <div class="lab-header">
+                <span class="lab-title">💠 3D Octahedral Complex $[M L_6]$</span>
+                <span class="lab-tag lab-tag-chem">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-octahedral" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title title-chem">Crystal Field Splitting</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-chem"><strong>CFT Splitting:</strong> Octahedral splits into lower $t_{2g}$ ($d_{xy}, d_{yz}, d_{zx}$) and upper $e_g$ ($d_{x^2-y^2}, d_{z^2}$). Tetrahedral: $\Delta_t = \frac{4}{9}\Delta_o$.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- CHEM UNITS 6 TO 10 -->
+        <section class="unit-container" id="c-unit-6">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-chem">UNITS 6–10 • ORGANIC & BIOCHEMISTRY</span>
+              <h2 class="unit-header-title">Organic & Biomolecules Suite</h2>
+              <p class="unit-summary-desc">Nucleophilic substitutions ($S_N2$ inversion vs $S_N1$ racemization), Phenol acidity, Aldol/Cannizzaro reactions, Amine basicity, and DNA/Protein secondary structures.</p>
+            </div>
+            <div class="lab-card lab-card-chem">
+              <div class="lab-header">
+                <span class="lab-title">🧪 3D $S_N2$ Walden Inversion State</span>
+                <span class="lab-tag lab-tag-chem">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-sn2" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter-card">
+            <h3 class="chapter-title title-chem">Mechanisms & Named Reactions</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-chem"><strong>Substitution & Acidity:</strong> $S_N2$ gives single-step backside attack and inversion ($1^\circ > 2^\circ > 3^\circ$). Phenol acidity is enhanced by resonance-stabilized phenoxide ion.</li>
+              <li class="point-item point-item-chem"><strong>Carbonyl Reactions:</strong> Aldol condensation requires $\alpha\text{-H}$, Cannizzaro occurs in absence of $\alpha\text{-H}$ with $50\%\text{ NaOH}$.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================================
+         VIEW 4: MATHEMATICS CONTENT & 6 DEDICATED 3D GEOMETRY LABS
+         =================================================================== -->
+    <main id="view-maths" class="view-section">
+      <div class="vault-viewport">
+        <div class="vault-topbar">
+          <button class="back-btn" onclick="navigateTo('home')">
+            <span>←</span>
+            <span>Back to Home</span>
+          </button>
+          <div style="text-align: right;">
+            <h2 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--math-accent);">Mathematics Master Vault</h2>
+            <p style="font-size: 0.8rem; color: var(--math-accent);">Units I to VI • 6 Interactive 3D Coordinate & Vector Models</p>
+          </div>
+        </div>
+
+        <div class="unit-quick-nav">
+          <a href="#m-unit-1" class="quick-link quick-link-math active">Unit I: Relations & Functions</a>
+          <a href="#m-unit-2" class="quick-link quick-link-math">Unit II: Matrices & Determinants</a>
+          <a href="#m-unit-3" class="quick-link quick-link-math">Unit III: Calculus Suite</a>
+          <a href="#m-unit-4" class="quick-link quick-link-math">Unit IV: Vectors & 3D Lines</a>
+          <a href="#m-unit-5" class="quick-link quick-link-math">Unit V: Linear Programming</a>
+          <a href="#m-unit-6" class="quick-link quick-link-math">Unit VI: Probability & Bayes</a>
+        </div>
+
+        <!-- MATH UNIT I: RELATIONS & FUNCTIONS -->
+        <section class="unit-container" id="m-unit-1">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-math">UNIT I • RELATIONS & FUNCTIONS (8 MARKS)</span>
+              <h2 class="unit-header-title">Relations & Inverse Trigonometric Functions</h2>
+              <p class="unit-summary-desc">
+                Equivalence relations (reflexive, symmetric, transitive), injective (one-one) and surjective (onto) mappings, bijective inversion, principal value branches, and inverse trigonometric domains/ranges.
+              </p>
+            </div>
+            <div class="lab-card lab-card-math">
+              <div class="lab-header">
+                <span class="lab-title">🔄 3D Bijective Mapping & Surface</span>
+                <span class="lab-tag lab-tag-math">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-mapping" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-math">Principal Value Branches of Inverse Trigonometry</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-math"><strong>Equivalence Condition:</strong> A relation $R$ on set $A$ is an equivalence relation if and only if:
+                <div class="formula-callout formula-callout-math">
+                  <strong>Reflexive:</strong> $(a, a) \in R \quad \forall a \in A$ <br>
+                  <strong>Symmetric:</strong> $(a, b) \in R \implies (b, a) \in R$ <br>
+                  <strong>Transitive:</strong> $(a, b) \in R \text{ and } (b, c) \in R \implies (a, c) \in R$
+                </div>
+              </li>
+              <li class="point-item point-item-math"><strong>Principal Value Branches:</strong>
+                <div class="formula-callout formula-callout-math">
+                  $y = \sin^{-1} x \implies x \in [-1, 1], \quad y \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$ <br>
+                  $y = \cos^{-1} x \implies x \in [-1, 1], \quad y \in [0, \pi]$ <br>
+                  $y = \tan^{-1} x \implies x \in \mathbb{R}, \quad y \in \left(-\frac{\pi}{2}, \frac{\pi}{2}\right)$
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- MATH UNIT II: ALGEBRA -->
+        <section class="unit-container" id="m-unit-2">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-math">UNIT II • ALGEBRA (10 MARKS)</span>
+              <h2 class="unit-header-title">Matrices and Determinants</h2>
+              <p class="unit-summary-desc">
+                Matrix operations, symmetric and skew-symmetric matrices ($A = \frac{A+A'}{2} + \frac{A-A'}{2}$), minors, cofactors, adjoint matrix, area of triangle via determinants, and solving $AX = B$ via matrix inverse $A^{-1} = \frac{\text{adj}(A)}{|A|}$.
+              </p>
+            </div>
+            <div class="lab-card lab-card-math">
+              <div class="lab-header">
+                <span class="lab-title">🧊 3D Matrix Linear Transformation</span>
+                <span class="lab-tag lab-tag-math">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-matrix" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-math">Determinant Inversion & Systems of Equations</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-math"><strong>Properties of Adjoint & Inverse:</strong>
+                <div class="formula-callout formula-callout-math">
+                  $$A \cdot \text{adj}(A) = \text{adj}(A) \cdot A = |A| \cdot I_n, \qquad |\text{adj}(A)| = |A|^{n-1}, \qquad A^{-1} = \frac{1}{|A|}\text{adj}(A) \quad (|A| \neq 0)$$
+                </div>
+              </li>
+              <li class="point-item point-item-math"><strong>System of Linear Equations:</strong> For $AX = B$:
+                <div class="formula-callout formula-callout-math">
+                  If $|A| \neq 0$: Consistent with unique solution $X = A^{-1}B$. <br>
+                  If $|A| = 0$ and $(\text{adj } A)B \neq O$: Inconsistent (no solution). <br>
+                  If $|A| = 0$ and $(\text{adj } A)B = O$: Consistent with infinitely many solutions or no solution.
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- MATH UNIT III: CALCULUS -->
+        <section class="unit-container" id="m-unit-3">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-math">UNIT III • CALCULUS (35 MARKS - HIGHEST)</span>
+              <h2 class="unit-header-title">Calculus (Differentiation & Integration)</h2>
+              <p class="unit-summary-desc">
+                Continuity & differentiability, chain rule, implicit and logarithmic differentiation, maxima/minima optimization, indefinite/definite integrals, area under curves, and first-order linear differential equations $\frac{dy}{dx} + Py = Q$.
+              </p>
+            </div>
+            <div class="lab-card lab-card-math">
+              <div class="lab-header">
+                <span class="lab-title">📈 3D Calculus Tangent & Normal Plane</span>
+                <span class="lab-tag lab-tag-math">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-calculus" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-math">Standard Integrals & Differential Equations</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-math"><strong>Standard Special Integrals:</strong>
+                <div class="formula-callout formula-callout-math">
+                  $$\int \frac{dx}{x^2 - a^2} = \frac{1}{2a}\ln\left|\frac{x - a}{x + a}\right| + C, \qquad \int \frac{dx}{\sqrt{a^2 - x^2}} = \sin^{-1}\left(\frac{x}{a}\right) + C$$
+                  $$\int \sqrt{a^2 - x^2}\,dx = \frac{x}{2}\sqrt{a^2 - x^2} + \frac{a^2}{2}\sin^{-1}\left(\frac{x}{a}\right) + C$$
+                </div>
+              </li>
+              <li class="point-item point-item-math"><strong>First Order Linear Differential Equation:</strong>
+                <div class="formula-callout formula-callout-math">
+                  $$\frac{dy}{dx} + P(x)y = Q(x) \implies \text{I.F.} = e^{\int P\,dx} \implies y \cdot e^{\int P\,dx} = \int \left(Q \cdot e^{\int P\,dx}\right)dx + C$$
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- MATH UNIT IV: VECTORS & 3D GEOMETRY -->
+        <section class="unit-container" id="m-unit-4">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-math">UNIT IV • VECTORS & 3D (14 MARKS)</span>
+              <h2 class="unit-header-title">Vectors and Three-Dimensional Geometry</h2>
+              <p class="unit-summary-desc">
+                Dot product $\vec{a}\cdot\vec{b} = |\vec{a}||\vec{b}|\cos\theta$, vector cross product $\vec{a}\times\vec{b}$, direction cosines $(l,m,n)$ where $l^2+m^2+n^2=1$, vector/cartesian equation of lines, and shortest distance between skew lines.
+              </p>
+            </div>
+            <div class="lab-card lab-card-math">
+              <div class="lab-header">
+                <span class="lab-title">📐 3D Skew Lines & Shortest Distance</span>
+                <span class="lab-tag lab-tag-math">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-vectors" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-math">Shortest Distance Between Two Skew Lines</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-math"><strong>Shortest Distance ($d$):</strong> Between lines $\vec{r} = \vec{a}_1 + \lambda\vec{b}_1$ and $\vec{r} = \vec{a}_2 + \mu\vec{b}_2$:
+                <div class="formula-callout formula-callout-math">
+                  $$d = \left|\frac{(\vec{b}_1 \times \vec{b}_2) \cdot (\vec{a}_2 - \vec{a}_1)}{|\vec{b}_1 \times \vec{b}_2|}\right|$$
+                  If lines intersect, the shortest distance $d = 0 \iff (\vec{b}_1 \times \vec{b}_2)\cdot(\vec{a}_2 - \vec{a}_1) = 0$.
+                </div>
+              </li>
+              <li class="point-item point-item-math"><strong>Angle Between Lines:</strong> $\cos\theta = \frac{|\vec{b}_1 \cdot \vec{b}_2|}{|\vec{b}_1||\vec{b}_2|} = \frac{|a_1 a_2 + b_1 b_2 + c_1 c_2|}{\sqrt{a_1^2 + b_1^2 + c_1^2}\sqrt{a_2^2 + b_2^2 + c_2^2}}$. Lines are perpendicular when $a_1 a_2 + b_1 b_2 + c_1 c_2 = 0$.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- MATH UNIT V: LINEAR PROGRAMMING -->
+        <section class="unit-container" id="m-unit-5">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-math">UNIT V • LINEAR PROGRAMMING (5 MARKS)</span>
+              <h2 class="unit-header-title">Linear Programming Problems (LPP)</h2>
+              <p class="unit-summary-desc">
+                Optimization of linear objective function $Z = ax + by$ subject to linear inequality constraints, bounded vs unbounded feasible polygon regions, and Corner Point Theorem for optimal values.
+              </p>
+            </div>
+            <div class="lab-card lab-card-math">
+              <div class="lab-header">
+                <span class="lab-title">📊 3D Feasible Polytope Region</span>
+                <span class="lab-tag lab-tag-math">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-lpp" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-math">Corner Point Optimization Method</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-math"><strong>Fundamental Theorem:</strong> The optimal value (maximum or minimum) of objective function $Z = ax + by$ occurs at one of the corner points (vertices) of the convex feasible region determined by linear inequalities.</li>
+              <li class="point-item point-item-math"><strong>Unbounded Region Condition:</strong> If the feasible region is unbounded, $M$ is the maximum value of $Z$ if and only if the open half-plane $ax + by > M$ has no common point with the feasible region.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- MATH UNIT VI: PROBABILITY -->
+        <section class="unit-container" id="m-unit-6">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-math">UNIT VI • PROBABILITY (8 MARKS)</span>
+              <h2 class="unit-header-title">Probability and Bayes' Theorem</h2>
+              <p class="unit-summary-desc">
+                Conditional probability $P(A|B) = \frac{P(A \cap B)}{P(B)}$, multiplication theorem, independent events ($P(A \cap B) = P(A)P(B)$), Law of Total Probability, and Bayes' Theorem for posterior probabilities.
+              </p>
+            </div>
+            <div class="lab-card lab-card-math">
+              <div class="lab-header">
+                <span class="lab-title">🎲 3D Probability Decision Manifold</span>
+                <span class="lab-tag lab-tag-math">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-prob" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-math">Law of Total Probability & Bayes' Formulation</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-math"><strong>Bayes' Theorem:</strong> For mutually exclusive and exhaustive partition events $E_1, E_2, \dots, E_n$ and any non-zero event $A$:
+                <div class="formula-callout formula-callout-math">
+                  $$P(E_i | A) = \frac{P(E_i) \cdot P(A | E_i)}{\sum_{j=1}^{n} P(E_j) \cdot P(A | E_j)}$$
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================================
+         VIEW 5: BIOLOGY CONTENT & 5 DEDICATED 3D BIOLOGICAL LABS
+         =================================================================== -->
+    <main id="view-biology" class="view-section">
+      <div class="vault-viewport">
+        <div class="vault-topbar">
+          <button class="back-btn" onclick="navigateTo('home')">
+            <span>←</span>
+            <span>Back to Home</span>
+          </button>
+          <div style="text-align: right;">
+            <h2 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--bio-accent);">Biology Master Vault</h2>
+            <p style="font-size: 0.8rem; color: var(--bio-accent);">Units VI to X • 5 Interactive 3D Biological Models</p>
+          </div>
+        </div>
+
+        <div class="unit-quick-nav">
+          <a href="#b-unit-1" class="quick-link quick-link-bio active">Unit VI: Reproduction</a>
+          <a href="#b-unit-2" class="quick-link quick-link-bio">Unit VII: Genetics & Evolution</a>
+          <a href="#b-unit-3" class="quick-link quick-link-bio">Unit VIII: Human Health</a>
+          <a href="#b-unit-4" class="quick-link quick-link-bio">Unit IX: Biotechnology</a>
+          <a href="#b-unit-5" class="quick-link quick-link-bio">Unit X: Ecology & Environment</a>
+        </div>
+
+        <!-- BIO UNIT VI: REPRODUCTION -->
+        <section class="unit-container" id="b-unit-1">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-bio">UNIT VI • REPRODUCTION (16 MARKS)</span>
+              <h2 class="unit-header-title">Sexual Reproduction & Human Reproduction</h2>
+              <p class="unit-summary-desc">
+                Flower structures, double fertilization (syngamy + triple fusion $\rightarrow 3n$ PEN), blastocyst cleavage, placenta formation, and assisted reproductive technologies (IVF, ZIFT, GIFT).
+              </p>
+            </div>
+            <div class="lab-card lab-card-bio">
+              <div class="lab-header">
+                <span class="lab-title">🌸 3D Double Fertilization & Pollen Tube</span>
+                <span class="lab-tag lab-tag-bio">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-flower" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-bio">Key Reproductive Mechanisms</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-bio"><strong>Double Fertilization in Angiosperms:</strong> One male gamete fuses with the egg cell ($\text{Syngamy} \rightarrow 2n \text{ Zygote}$); the second male gamete fuses with two polar nuclei ($\text{Triple Fusion} \rightarrow 3n \text{ Primary Endosperm Nucleus}$).</li>
+              <li class="point-item point-item-bio"><strong>Human Embryogenesis:</strong> Zygote undergoes cleavage to form morula $\rightarrow$ blastocyst. Outer trophoblast attaches to uterine endometrium (implantation), and inner cell mass differentiates into embryo proper.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- BIO UNIT VII: GENETICS & EVOLUTION -->
+        <section class="unit-container" id="b-unit-2">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-bio">UNIT VII • GENETICS & EVOLUTION (20 MARKS)</span>
+              <h2 class="unit-header-title">Genetics, Molecular Inheritance & Evolution</h2>
+              <p class="unit-summary-desc">
+                Mendelian dihybrid ratios, Morgan's linkage, Central Dogma (DNA replication, transcription, translation), lac operon gene regulation, and Hardy-Weinberg equilibrium $p^2 + 2pq + q^2 = 1$.
+              </p>
+            </div>
+            <div class="lab-card lab-card-bio">
+              <div class="lab-header">
+                <span class="lab-title">🧬 3D DNA Nucleosome & Packaging</span>
+                <span class="lab-tag lab-tag-bio">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-nucleosome" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-bio">Molecular Central Dogma & Population Genetics</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-bio"><strong>DNA Packaging into Nucleosomes:</strong> Positively charged histone octamer wrapped by $\approx 200\text{ bp}$ of negatively charged DNA. Transcription: DNA $\xrightarrow{\text{RNA Pol}} \text{mRNA}$; Translation on ribosomes synthesizes polypeptides.</li>
+              <li class="point-item point-item-bio"><strong>Hardy-Weinberg Principle:</strong> Gene frequencies in a large, randomly mating population remain constant in absence of mutation, selection, and genetic drift:
+                <div class="formula-callout formula-callout-bio">
+                  $$p + q = 1, \qquad p^2 + 2pq + q^2 = 1$$
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- BIO UNIT VIII: HUMAN WELFARE -->
+        <section class="unit-container" id="b-unit-3">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-bio">UNIT VIII • BIOLOGY IN HUMAN WELFARE (12 MARKS)</span>
+              <h2 class="unit-header-title">Human Health, Diseases & Microbes</h2>
+              <p class="unit-summary-desc">
+                Innate vs acquired immunity, Y-shaped immunoglobulin antibody structure ($H_2L_2$), life cycle of Plasmodium, retroviral replication of HIV/AIDS, and microbial biogas/sewage bioremediation.
+              </p>
+            </div>
+            <div class="lab-card lab-card-bio">
+              <div class="lab-header">
+                <span class="lab-title">🛡️ 3D Y-Shaped Antibody $(H_2 L_2)$</span>
+                <span class="lab-tag lab-tag-bio">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-antibody" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-bio">Immunology & Disease Pathology</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-bio"><strong>Antibody Molecular Structure:</strong> Y-shaped glycoprotein consisting of two identical heavy ($H$) chains and two identical light ($L$) chains linked by disulfide bonds ($H_2L_2$), terminating in antigen-binding Fab paratopes.</li>
+              <li class="point-item point-item-bio"><strong>HIV Pathogenesis:</strong> Retrovirus binds CD4 receptors on T-helper lymphocytes, utilizes reverse transcriptase to synthesize viral DNA, integrates into host genome, leading to profound immunodeficiency.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- BIO UNIT IX: BIOTECHNOLOGY -->
+        <section class="unit-container" id="b-unit-4">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-bio">UNIT IX • BIOTECHNOLOGY (12 MARKS)</span>
+              <h2 class="unit-header-title">Biotechnology: Principles and Applications</h2>
+              <p class="unit-summary-desc">
+                Recombinant DNA technology, restriction endonucleases (molecular scissors), pBR322 cloning plasmid vectors, PCR amplification ($2^n$ copies), and transgenic Bt crops producing Cry insecticidal crystal proteins.
+              </p>
+            </div>
+            <div class="lab-card lab-card-bio">
+              <div class="lab-header">
+                <span class="lab-title">🧪 3D Recombinant Plasmid Vector</span>
+                <span class="lab-tag lab-tag-bio">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-plasmid" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-bio">rDNA Steps & Polymerase Chain Reaction</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-bio"><strong>rDNA Process:</strong> Cleavage by same restriction endonuclease generates complementary sticky ends; DNA ligase joins foreign gene of interest into plasmid vector; transformation into competent host.</li>
+              <li class="point-item point-item-bio"><strong>PCR Cycles:</strong> Denaturation ($94^\circ\text{C}$), Annealing ($54^\circ\text{C}$ with primers), Extension ($72^\circ\text{C}$ with thermostable Taq DNA polymerase). Yields $2^n$ fold amplification after $n$ cycles.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- BIO UNIT X: ECOLOGY -->
+        <section class="unit-container" id="b-unit-5">
+          <div class="unit-hero-grid">
+            <div>
+              <span class="unit-badge unit-badge-bio">UNIT X • ECOLOGY & ENVIRONMENT (10 MARKS)</span>
+              <h2 class="unit-header-title">Ecology & Biodiversity Conservation</h2>
+              <p class="unit-summary-desc">
+                Population growth models (exponential $\frac{dN}{dt} = rN$ vs logistic $\frac{dN}{dt} = rN\frac{K-N}{K}$), ecological trophic pyramids, 10% Lindeman energy rule, and in-situ vs ex-situ biodiversity conservation.
+              </p>
+            </div>
+            <div class="lab-card lab-card-bio">
+              <div class="lab-header">
+                <span class="lab-title">🌲 3D Ecological Energy Pyramid</span>
+                <span class="lab-tag lab-tag-bio">Interactive 3D</span>
+              </div>
+              <div class="canvas-3d-wrapper">
+                <canvas id="canvas-pyramid" class="canvas-3d"></canvas>
+                <span class="canvas-hint">Drag to Orbit 360°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chapter-card">
+            <h3 class="chapter-title title-bio">Population Dynamics & Trophic Energy</h3>
+            <ul class="point-list">
+              <li class="point-item point-item-bio"><strong>Verhulst-Pearl Logistic Growth:</strong>
+                <div class="formula-callout formula-callout-bio">
+                  $$\frac{dN}{dt} = rN\left(\frac{K - N}{K}\right)$$
+                  where $r$ is intrinsic rate of natural increase, and $K$ is carrying capacity of the environment.
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Messenger -->
+  <div class="toast-box" id="toast-el">
+    <span style="font-size: 1.2rem;">💡</span>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPTS: KATEX MATH INITIALIZER, SPA ROUTER & 30 THREE.JS 3D ENGINES
+       ===================================================================== -->
+  <script>
+    /* 1. KATEX AUTO-RENDERER */
+    function initMathRenderer() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+    window.addEventListener('DOMContentLoaded', initMathRenderer);
+
+    /* 2. SPA ROUTER WITH LAZY WEBGL INITIALIZATION */
+    const initializedModules = { physics: false, chemistry: false, maths: false, biology: false };
+
+    function navigateTo(viewId) {
+      const views = {
+        home: document.getElementById('view-home'),
+        physics: document.getElementById('view-physics'),
+        chemistry: document.getElementById('view-chemistry'),
+        maths: document.getElementById('view-maths'),
+        biology: document.getElementById('view-biology')
+      };
+      const navs = {
+        home: document.getElementById('nav-home'),
+        physics: document.getElementById('nav-physics'),
+        chemistry: document.getElementById('nav-chemistry'),
+        maths: document.getElementById('nav-maths'),
+        biology: document.getElementById('nav-biology')
+      };
+
+      Object.keys(views).forEach(k => {
+        if (views[k]) views[k].classList.remove('active');
+        if (navs[k]) navs[k].classList.remove('active');
+      });
+
+      if (views[viewId]) {
+        views[viewId].classList.add('active');
+        if (navs[viewId]) navs[viewId].classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (viewId === 'physics' && !initializedModules.physics) {
+          initializedModules.physics = true;
+          initPhysicsSimulations();
+        } else if (viewId === 'chemistry' && !initializedModules.chemistry) {
+          initializedModules.chemistry = true;
+          initChemistrySimulations();
+        } else if (viewId === 'maths' && !initializedModules.maths) {
+          initializedModules.maths = true;
+          initMathsSimulations();
+        } else if (viewId === 'biology' && !initializedModules.biology) {
+          initializedModules.biology = true;
+          initBiologySimulations();
+        }
+
+        setTimeout(() => {
+          window.dispatchEvent(new Event('resize'));
+          initMathRenderer();
+        }, 80);
+      }
+    }
+
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast-el');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      toast.style.display = 'flex';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    /* 3. AMBIENT FLUID 2D CANVAS */
+    const ambCanvas = document.getElementById('ambient-canvas');
+    const ambCtx = ambCanvas.getContext('2d');
+    let aw, ah;
+
+    const orbs = [
+      { x: 0.2, y: 0.2, r: 350, vx: 0.0003, vy: 0.0002, col: 'rgba(99, 102, 241, 0.22)' },
+      { x: 0.8, y: 0.7, r: 420, vx: -0.0002, vy: 0.0003, col: 'rgba(56, 189, 248, 0.18)' },
+      { x: 0.5, y: 0.5, r: 300, vx: 0.0002, vy: -0.0002, col: 'rgba(244, 114, 182, 0.15)' }
+    ];
+
+    function resizeAmbient() {
+      aw = ambCanvas.width = window.innerWidth;
+      ah = ambCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeAmbient);
+    resizeAmbient();
+
+    function renderAmbient() {
+      ambCtx.clearRect(0, 0, aw, ah);
+      orbs.forEach(orb => {
+        orb.x += orb.vx; orb.y += orb.vy;
+        if (orb.x < 0.1 || orb.x > 0.9) orb.vx *= -1;
+        if (orb.y < 0.1 || orb.y > 0.9) orb.vy *= -1;
+
+        const gx = orb.x * aw;
+        const gy = orb.y * ah;
+        const grad = ambCtx.createRadialGradient(gx, gy, 0, gx, gy, orb.r);
+        grad.addColorStop(0, orb.col);
+        grad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+
+        ambCtx.fillStyle = grad;
+        ambCtx.beginPath();
+        ambCtx.arc(gx, gy, orb.r, 0, Math.PI * 2);
+        ambCtx.fill();
+      });
+      requestAnimationFrame(renderAmbient);
+    }
+    requestAnimationFrame(renderAmbient);
+
+    /* 4. UNIVERSAL THREE.JS SCENE FACTORY (MOUSE & TOUCH DRAG CONTROLS) */
+    function create3DScene(canvasId, setupFn) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, 1.5, 0.1, 100);
+      camera.position.set(0, 0, 7);
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      dirLight.position.set(5, 6, 7);
+      scene.add(dirLight);
+
+      const resize = () => {
+        const width = canvas.parentElement.clientWidth;
+        const height = canvas.parentElement.clientHeight;
+        if (width > 0 && height > 0) {
+          renderer.setSize(width, height);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+        }
+      };
+      window.addEventListener('resize', resize);
+      setTimeout(resize, 60);
+
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      const startDrag = (x, y) => { isDragging = true; prevX = x; prevY = y; };
+      const moveDrag = (x, y) => {
+        if (!isDragging) return;
+        rootGroup.rotation.y += (x - prevX) * 0.009;
+        rootGroup.rotation.x += (y - prevY) * 0.009;
+        prevX = x; prevY = y;
+      };
+      const endDrag = () => { isDragging = false; };
+
+      canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+
+      canvas.addEventListener('touchstart', e => startDrag(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      window.addEventListener('touchend', endDrag);
+      window.addEventListener('touchmove', e => moveDrag(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+
+      const updateCustom = setupFn(rootGroup, scene);
+
+      function loop(time) {
+        requestAnimationFrame(loop);
+        if (!isDragging) {
+          rootGroup.rotation.y += 0.0045;
+        }
+        if (updateCustom) updateCustom(time * 0.001);
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* =============================================================
+       5. PHYSICS 3D SIMULATIONS (9 UNITS)
+       ============================================================= */
+    function initPhysicsSimulations() {
+      // 1. Dipole
+      create3DScene('canvas-dipole', (group) => {
+        const pGeo = new THREE.SphereGeometry(0.38, 28, 28);
+        const pos = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.2 }));
+        pos.position.set(-1.35, 0, 0);
+        const neg = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2 }));
+        neg.position.set(1.35, 0, 0);
+        group.add(pos); group.add(neg);
+        const lineMat = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.7 });
+        for (let i = 0; i < 16; i++) {
+          const theta = (i / 16) * Math.PI * 2;
+          const curve = new THREE.CubicBezierCurve3(
+            new THREE.Vector3(-1.35, 0, 0),
+            new THREE.Vector3(-0.7, Math.sin(theta) * 2.1, Math.cos(theta) * 2.1),
+            new THREE.Vector3(0.7, Math.sin(theta) * 2.1, Math.cos(theta) * 2.1),
+            new THREE.Vector3(1.35, 0, 0)
+          );
+          group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(36)), lineMat));
+        }
+      });
+
+      // 2. Drift
+      create3DScene('canvas-drift', (group) => {
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 4.6, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.DoubleSide }));
+        cyl.rotateZ(Math.PI / 2); group.add(cyl);
+        const electrons = [];
+        for (let i = 0; i < 24; i++) {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          m.position.set((Math.random() - 0.5) * 4.4, (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.8);
+          group.add(m); electrons.push({ mesh: m, speed: 1.2 + Math.random() * 0.8 });
+        }
+        return () => { electrons.forEach(el => { el.mesh.position.x += 0.025 * el.speed; if (el.mesh.position.x > 2.2) el.mesh.position.x = -2.2; }); };
+      });
+
+      // 3. Solenoid
+      create3DScene('canvas-solenoid', (group) => {
+        const pts = [];
+        for (let i = 0; i <= 240; i++) {
+          const u = i / 240;
+          pts.push(new THREE.Vector3((u - 0.5) * 3.8, Math.cos(u * 9 * Math.PI * 2) * 0.95, Math.sin(u * 9 * Math.PI * 2) * 0.95));
+        }
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 180, 0.065, 12, false), new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.6 })));
+      });
+
+      // 4. AC Gen
+      create3DScene('canvas-acgen', (group) => {
+        const poleGeo = new THREE.BoxGeometry(0.65, 2.2, 1.4);
+        const nPole = new THREE.Mesh(poleGeo, new THREE.MeshStandardMaterial({ color: 0xef4444 })); nPole.position.set(-2.1, 0, 0);
+        const sPole = new THREE.Mesh(poleGeo, new THREE.MeshStandardMaterial({ color: 0x3b82f6 })); sPole.position.set(2.1, 0, 0);
+        group.add(nPole); group.add(sPole);
+        const coilGroup = new THREE.Group();
+        coilGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.1, 1.5, 0.08)), new THREE.LineBasicMaterial({ color: 0xfbbf24 })));
+        group.add(coilGroup);
+        return (t) => { coilGroup.rotation.y = t * 2.4; };
+      });
+
+      // 5. EM Wave
+      create3DScene('canvas-emwave', (group) => {
+        const ePoints = [], bPoints = [], count = 100, len = 5.0;
+        for (let i = 0; i <= count; i++) {
+          const x = (i / count - 0.5) * len;
+          ePoints.push(new THREE.Vector3(x, 0, 0)); bPoints.push(new THREE.Vector3(x, 0, 0));
+        }
+        const eGeo = new THREE.BufferGeometry().setFromPoints(ePoints);
+        const bGeo = new THREE.BufferGeometry().setFromPoints(bPoints);
+        group.add(new THREE.Line(eGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
+        group.add(new THREE.Line(bGeo, new THREE.LineBasicMaterial({ color: 0xf43f5e })));
+        return (t) => {
+          const ePos = eGeo.attributes.position.array; const bPos = bGeo.attributes.position.array;
+          for (let i = 0; i <= count; i++) {
+            const val = Math.sin((i / count) * Math.PI * 4 - t * 3.8) * 0.85;
+            ePos[i * 3 + 1] = val; bPos[i * 3 + 2] = val;
+          }
+          eGeo.attributes.position.needsUpdate = true; bGeo.attributes.position.needsUpdate = true;
+        };
+      });
+
+      // 6. Prism
+      create3DScene('canvas-prism', (group) => {
+        const prism = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 1.6, 3), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.32 }));
+        prism.rotateX(Math.PI / 2); group.add(prism);
+        const cols = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x38bdf8, 0x6366f1, 0xa855f7];
+        cols.forEach((col, idx) => {
+          group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.55, 0.05, 0), new THREE.Vector3(2.8, -0.15 - idx * 0.14, 0)]), new THREE.LineBasicMaterial({ color: col })));
+        });
+      });
+
+      // 7. Photoelectric
+      create3DScene('canvas-photo', (group) => {
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.25, 1.8), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7 }));
+        plate.position.set(0, -1.0, 0); group.add(plate);
+        const particles = [];
+        for (let i = 0; i < 10; i++) {
+          const isPh = i < 5;
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), new THREE.MeshBasicMaterial({ color: isPh ? 0xfbbf24 : 0x38bdf8 }));
+          group.add(m); particles.push({ mesh: m, isPh, off: (i % 5) / 5 });
+        }
+        return (t) => {
+          particles.forEach((p, i) => {
+            const cyc = (t * 0.65 + p.off) % 1; const x = ((i % 5) - 2) * 0.45;
+            if (p.isPh) p.mesh.position.set(-2.0 + cyc * 2.0 + x * 0.3, 1.6 - cyc * 2.5, 0);
+            else p.mesh.position.set(x * 0.3 + cyc * 2.0, -0.85 + cyc * 2.4, 0);
+          });
+        };
+      });
+
+      // 8. Bohr
+      create3DScene('canvas-bohr', (group) => {
+        group.add(new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b })));
+        [1.2, 2.0, 2.7].forEach((r, idx) => {
+          const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.02, r + 0.02, 64), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.4 }));
+          ring.rotation.x = Math.PI / 2 + idx * 0.35; group.add(ring);
+        });
+      });
+
+      // 9. PN Junction
+      create3DScene('canvas-pn', (group) => {
+        const pBlock = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 1.2), new THREE.MeshStandardMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.38 }));
+        pBlock.position.set(-1.1, 0, 0);
+        const nBlock = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 1.2), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38 }));
+        nBlock.position.set(1.1, 0, 0);
+        group.add(pBlock); group.add(nBlock);
+      });
+    }
+
+    /* =============================================================
+       6. CHEMISTRY 3D SIMULATIONS (KEY UNITS)
+       ============================================================= */
+    function initChemistrySimulations() {
+      // 1. Solvation
+      create3DScene('canvas-solvation', (group) => {
+        group.add(new THREE.Mesh(new THREE.SphereGeometry(0.48, 24, 24), new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.2 })));
+        for (let i = 0; i < 6; i++) {
+          const w = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+          const a = (i / 6) * Math.PI * 2;
+          w.position.set(Math.cos(a) * 1.8, Math.sin(a) * 1.8, 0); group.add(w);
+        }
+      });
+
+      // 2. Daniell
+      create3DScene('canvas-daniell', (group) => {
+        const zn = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.2, 0.8), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 })); zn.position.set(-1.8, 0, 0);
+        const cu = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.2, 0.8), new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.7 })); cu.position.set(1.8, 0, 0);
+        group.add(zn); group.add(cu);
+      });
+
+      // 3. Collision
+      create3DScene('canvas-collision', (group) => {
+        const a = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        group.add(a); group.add(b);
+        return (t) => {
+          const cyc = (t * 0.7) % 2;
+          const d = cyc < 1 ? 2.4 * (1 - cyc) + 0.38 : 2.4 * (cyc - 1) + 0.38;
+          a.position.set(-d, 0, 0); b.position.set(d, 0, 0);
+        };
+      });
+
+      // 4. d-Orbital
+      create3DScene('canvas-d-orbital', (group) => {
+        const topLobe = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.6, 24), new THREE.MeshStandardMaterial({ color: 0x34d399, transparent: true, opacity: 0.65 }));
+        topLobe.position.set(0, 0.85, 0);
+        const botLobe = topLobe.clone(); botLobe.position.set(0, -0.85, 0); botLobe.rotateX(Math.PI);
+        const donut = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.18, 16, 32), new THREE.MeshStandardMaterial({ color: 0x10b981, transparent: true, opacity: 0.65 }));
+        donut.rotateX(Math.PI / 2);
+        group.add(topLobe); group.add(botLobe); group.add(donut);
+      });
+
+      // 5. Octahedral
+      create3DScene('canvas-octahedral', (group) => {
+        group.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6 })));
+        [new THREE.Vector3(1.8,0,0), new THREE.Vector3(-1.8,0,0), new THREE.Vector3(0,1.8,0), new THREE.Vector3(0,-1.8,0), new THREE.Vector3(0,0,1.8), new THREE.Vector3(0,0,-1.8)].forEach(dir => {
+          const l = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+          l.position.copy(dir); group.add(l);
+        });
+      });
+
+      // 6. SN2
+      create3DScene('canvas-sn2', (group) => {
+        group.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), new THREE.MeshStandardMaterial({ color: 0x64748b })));
+        const nu = new THREE.Mesh(new THREE.SphereGeometry(0.35, 18, 18), new THREE.MeshStandardMaterial({ color: 0xef4444 })); nu.position.set(-1.8, 0, 0);
+        const lg = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 18), new THREE.MeshStandardMaterial({ color: 0x22c55e })); lg.position.set(1.8, 0, 0);
+        group.add(nu); group.add(lg);
+      });
+    }
+
+    /* =============================================================
+       7. MATHEMATICS 3D SIMULATIONS (6 UNITS)
+       ============================================================= */
+    function initMathsSimulations() {
+      // Math 1: Bijective Function Saddle Surface
+      create3DScene('canvas-mapping', (group) => {
+        const size = 30;
+        const geo = new THREE.PlaneGeometry(3.6, 3.6, size, size);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          pos.setZ(i, (x * x - y * y) * 0.28); // Hyperbolic Paraboloid Saddle
+        }
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xf472b6, side: THREE.DoubleSide, wireframe: true }));
+        group.add(mesh);
+
+        const pointMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        group.add(pointMesh);
+        return (t) => {
+          const px = Math.sin(t * 1.5) * 1.2;
+          const py = Math.cos(t * 1.5) * 1.2;
+          pointMesh.position.set(px, py, (px * px - py * py) * 0.28);
+        };
+      });
+
+      // Math 2: Matrix Transformation Grid Cube
+      create3DScene('canvas-matrix', (group) => {
+        const boxGeo = new THREE.BoxGeometry(2.0, 2.0, 2.0, 4, 4, 4);
+        const wire = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), new THREE.LineBasicMaterial({ color: 0xf472b6 }));
+        group.add(wire);
+
+        const axes = new THREE.AxesHelper(2.5);
+        group.add(axes);
+
+        return (t) => {
+          const shear = Math.sin(t * 1.8) * 0.45;
+          wire.rotation.x = shear * 0.5;
+          wire.scale.set(1 + shear * 0.3, 1 - shear * 0.2, 1);
+        };
+      });
+
+      // Math 3: Calculus Surface & Tangent Plane
+      create3DScene('canvas-calculus', (group) => {
+        // Curve: Parabolic Bowl
+        const bowlGeo = new THREE.CylinderGeometry(2.2, 0.2, 1.8, 24, 6, true);
+        const bowl = new THREE.Mesh(bowlGeo, new THREE.MeshStandardMaterial({ color: 0x831843, wireframe: true }));
+        group.add(bowl);
+
+        // Tangent Plane
+        const planeGeo = new THREE.PlaneGeometry(1.6, 1.6);
+        const planeMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, side: THREE.DoubleSide, transparent: true, opacity: 0.6 });
+        const tangentPlane = new THREE.Mesh(planeGeo, planeMat);
+        tangentPlane.position.set(1.0, 0.5, 0);
+        tangentPlane.rotation.z = Math.PI / 4;
+        group.add(tangentPlane);
+
+        // Normal Vector Arrow
+        const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 1, 0).normalize(), new THREE.Vector3(1.0, 0.5, 0), 1.2, 0x38bdf8);
+        group.add(arrow);
+      });
+
+      // Math 4: Vectors & 3D Skew Lines with Shortest Distance
+      create3DScene('canvas-vectors', (group) => {
+        // Line 1 (Cyan)
+        const l1 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.4, -1.2, -0.8), new THREE.Vector3(2.4, 1.2, 0.8)]), new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 2 }));
+        // Line 2 (Pink)
+        const l2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.4, 1.2, 0.8), new THREE.Vector3(2.4, -1.2, -0.8)]), new THREE.LineBasicMaterial({ color: 0xf472b6, linewidth: 2 }));
+        group.add(l1); group.add(l2);
+
+        // Shortest Distance Connector (Yellow)
+        const sdLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -0.6), new THREE.Vector3(0, 0, 0.6)]), new THREE.LineBasicMaterial({ color: 0xfbbf24 }));
+        group.add(sdLine);
+
+        // Position vector markers
+        [new THREE.Vector3(0, 0, -0.6), new THREE.Vector3(0, 0, 0.6)].forEach(p => {
+          const pt = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+          pt.position.copy(p); group.add(pt);
+        });
+      });
+
+      // Math 5: LPP 3D Feasible Polytope Region
+      create3DScene('canvas-lpp', (group) => {
+        const polyGeo = new THREE.DodecahedronGeometry(1.6);
+        const polyMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, transparent: true, opacity: 0.28, roughness: 0.2 });
+        const polyMesh = new THREE.Mesh(polyGeo, polyMat);
+        group.add(polyMesh);
+
+        const edgeMesh = new THREE.LineSegments(new THREE.EdgesGeometry(polyGeo), new THREE.LineBasicMaterial({ color: 0xffffff }));
+        group.add(edgeMesh);
+
+        // Optimal Corner Point (Gold Beacon)
+        const optBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+        optBeacon.position.set(0.9, 1.2, 0.6);
+        group.add(optBeacon);
+
+        // Objective vector Z
+        const zArrow = new THREE.ArrowHelper(new THREE.Vector3(0.9, 1.2, 0.6).normalize(), new THREE.Vector3(0, 0, 0), 2.2, 0x34d399);
+        group.add(zArrow);
+      });
+
+      // Math 6: Probability Gaussian Surface & Bayes Decision Manifold
+      create3DScene('canvas-prob', (group) => {
+        const size = 28;
+        const geo = new THREE.PlaneGeometry(3.6, 3.6, size, size);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const r2 = x * x + y * y;
+          pos.setZ(i, Math.exp(-r2 * 0.9) * 1.6); // 2D Gaussian Bell Curve
+        }
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xec4899, wireframe: true }));
+        group.add(mesh);
+      });
+    }
+
+    /* =============================================================
+       8. BIOLOGY 3D SIMULATIONS (5 UNITS)
+       ============================================================= */
+    function initBiologySimulations() {
+      // Bio 1: Double Fertilization & Pollen Tube
+      create3DScene('canvas-flower', (group) => {
+        // Pistil Carpel Wall
+        const pistilGeo = new THREE.CylinderGeometry(0.35, 0.9, 3.2, 24, 1, true);
+        const pistilMat = new THREE.MeshStandardMaterial({ color: 0x10b981, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+        group.add(new THREE.Mesh(pistilGeo, pistilMat));
+
+        // Pollen Tube Growing Down
+        const tubeCurve = new THREE.CubicBezierCurve3(
+          new THREE.Vector3(0, 1.6, 0),
+          new THREE.Vector3(0.2, 0.5, 0),
+          new THREE.Vector3(-0.2, -0.5, 0),
+          new THREE.Vector3(0, -1.2, 0)
+        );
+        const tubeGeo = new THREE.TubeGeometry(tubeCurve, 40, 0.12, 12, false);
+        group.add(new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: 0xfbbf24 })));
+
+        // Two Male Gametes (Gold) & Embryo Sac (Pink)
+        const g1 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        g1.position.set(0, -0.6, 0);
+        const g2 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        g2.position.set(0, -0.9, 0);
+        group.add(g1); group.add(g2);
+
+        const egg = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf472b6 }));
+        egg.position.set(0, -1.2, 0);
+        group.add(egg);
+      });
+
+      // Bio 2: DNA Nucleosome Core Packaging
+      create3DScene('canvas-nucleosome', (group) => {
+        // Histone Octamer Core (Amber Barrel)
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 1.2, 32), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 }));
+        group.add(core);
+
+        // DNA Helix Wrapped Twice Around Histone
+        const dnaPts = [];
+        for (let i = 0; i <= 140; i++) {
+          const u = i / 140;
+          const a = u * Math.PI * 4.2;
+          const y = (u - 0.5) * 1.1;
+          dnaPts.push(new THREE.Vector3(Math.cos(a) * 1.35, y, Math.sin(a) * 1.35));
+        }
+        const dnaCurve = new THREE.CatmullRomCurve3(dnaPts);
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(dnaCurve, 120, 0.1, 10, false), new THREE.MeshStandardMaterial({ color: 0x38bdf8 })));
+      });
+
+      // Bio 3: Y-Shaped Antibody Molecule (H2L2)
+      create3DScene('canvas-antibody', (group) => {
+        // Heavy Chains (Stem and upper branches - Blue)
+        const stemCurve = new THREE.LineCurve3(new THREE.Vector3(0, -1.8, 0), new THREE.Vector3(0, 0, 0));
+        const leftBranch = new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(-1.6, 1.5, 0));
+        const rightBranch = new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(1.6, 1.5, 0));
+
+        const matH = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.2 });
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 20, 0.14, 12, false), matH));
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(leftBranch, 20, 0.14, 12, false), matH));
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(rightBranch, 20, 0.14, 12, false), matH));
+
+        // Light Chains (Parallel to upper arms - Gold)
+        const matL = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.2 });
+        const leftLight = new THREE.LineCurve3(new THREE.Vector3(-0.4, 0.2, 0.1), new THREE.Vector3(-1.8, 1.4, 0.1));
+        const rightLight = new THREE.LineCurve3(new THREE.Vector3(0.4, 0.2, 0.1), new THREE.Vector3(1.8, 1.4, 0.1));
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(leftLight, 20, 0.1, 10, false), matL));
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(rightLight, 20, 0.1, 10, false), matL));
+
+        // Antigen Paratopes (Fab tips - Red)
+        const tipL = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 14), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+        tipL.position.set(-1.6, 1.5, 0);
+        const tipR = tipL.clone(); tipR.position.set(1.6, 1.5, 0);
+        group.add(tipL); group.add(tipR);
+      });
+
+      // Bio 4: Recombinant DNA Plasmid Vector (pBR322)
+      create3DScene('canvas-plasmid', (group) => {
+        // Circular plasmid backbone (Green Torus)
+        const plasmid = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.12, 16, 64), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
+        group.add(plasmid);
+
+        // Cleavage Insert Site (Foreign Gene - Red Arc)
+        const foreignGene = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.15, 16, 24, Math.PI / 3), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+        foreignGene.rotation.z = Math.PI / 4;
+        group.add(foreignGene);
+
+        // Antibiotic Resistance Markers (AmpR / TetR - Cyan and Yellow beads)
+        const ampR = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        ampR.position.set(-1.6, 0, 0);
+        const tetR = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24 }));
+        tetR.position.set(0, -1.6, 0);
+        group.add(ampR); group.add(tetR);
+      });
+
+      // Bio 5: Ecological Trophic Energy Pyramid
+      create3DScene('canvas-pyramid', (group) => {
+        // Tiered Trophic Pyramid (Producers -> Herbivores -> Carnivores -> Apex)
+        const colors = [0x15803d, 0x16a34a, 0xeab308, 0xef4444];
+        const heights = [-1.2, -0.4, 0.4, 1.1];
+        const widths = [3.2, 2.4, 1.6, 0.8];
+
+        widths.forEach((w, idx) => {
+          const tier = new THREE.Mesh(
+            new THREE.BoxGeometry(w, 0.6, w),
+            new THREE.MeshStandardMaterial({ color: colors[idx], transparent: true, opacity: 0.72, roughness: 0.3 })
+          );
+          tier.position.set(0, heights[idx], 0);
+          group.add(tier);
+          group.add(new THREE.LineSegments(new THREE.EdgesGeometry(tier.geometry), new THREE.LineBasicMaterial({ color: 0xffffff })));
+        });
+      });
+    }
+  </script>
+</body>
+</html>

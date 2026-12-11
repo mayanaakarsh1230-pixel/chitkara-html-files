@@ -1,0 +1,73 @@
+<html>
+<head>
+<title>
+</title>
+</head>
+<body>
+<form action="amazon.com" method="get">		<!--jis address pe hame data send karna hai wo action m daal denge-->
+<label for="uname">Enter your name</label>   	<!--for ka use aisa hoga ki agar hum enter your name pe click karenge to wo enter your name wale box pe chala jayega-->
+<!--<label for="uage">Enter your age</label>--> <!--Ye wala hata kar dusre tarike se kara hai-->
+<input id="uname" type="text" placeholder="Enter your name" name="uname" value="abc" minlength="2" maxlength="100">  	   <!--placeholde to tell what to fill and shows instructions and name is given by developer and value is entered by user and if he doesnt type any then initial value will be gone to server-->
+<br>
+<label>Enter your email</label>
+<input type="email" required placeholder="Enter e-mail id">      <!--required in this means this fiels is necessary to fill-->
+<br>
+<label for="uage">Enter your age</label>
+<input id="uage" type="number" min='2' max='100' placeholder=" Enter yourAge">    	<!-- min and maxto give that number will not go below this and above this-->
+<br>
+<label>
+Enter your number:
+<input type="number" name="Phone no." placeholder="Enter your phone no." maxlength="10" pattern="[0-9]{10}">
+</label>
+<br>
+<label>
+<input type="text" placeholder="Enter you" pattern="[A-Za-Z]{10}">
+</label>
+<label>Enter your password</label>
+<input type="password" placeholder="Enter pasword">
+<br>
+<label>Upload your resume</label>
+<input type="file">
+<br>
+Gender
+<input type="radio">
+<br>
+<input type="submit" value="data-submit">
+<input type="reset" value="reset">
+<button type="submit">🤣</button>
+<button type="reset">reset</button>
+<br>
+<label>Male</label>
+<input type="radio" name="gender" value="male" >
+<label>Female</label>
+<input type="radio" name="gender" value="female" >
+<label>others</label>
+<input type="radio" name="gender" value="others" >
+<br>                      <!--we use checkbox to select more than one option-->
+<label>Reading books</label>
+<input type="checkbox" name="hobbies" value="reading books">
+<br>
+<label>Sleeping</label>
+<input type="checkbox" name="hobbies" value="sleeping">
+<br>
+<label>Football</label>
+<input type="checkbox" name="hobbies" value="football">
+<br>
+<select name="Country" multiple size="1">                  <!--to make drop down menu-->
+<option value="select" selected disabled>select an option</option>
+<optgroup label="friends">                                 <!--to group options-->
+<option value="India">India</option>
+<option value="Indonesia">Indonesia</option>
+</optgroup>
+<option value="Russia">Russia</option>
+<option value="China">China</option>
+<option value="Switzerland">Switzerland</option>
+<option value="Brazil">Brazil</option>
+</select>
+<br>
+<input type="date">DOB
+<br>
+<textarea name="blog"rows="4" cols="13">Enter your blog post</textarea>
+</form>
+</body>
+</html>

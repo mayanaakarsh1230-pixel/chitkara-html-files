@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultra-HD Relativistic Black Hole // Gravitational Lensing Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Three.js for scene & WebGL pipeline management -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #030308;
+      --card-bg: rgba(12, 14, 24, 0.75);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --accent-gold: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --accent-violet: #8b5cf6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      font-family: var(--font-ui);
+      color: var(--text-main);
+    }
+
+    #webgl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #webgl-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* HUD Overlay */
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.8rem;
+    }
+
+    /* Header Brand */
+    .hud-header {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 100%;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px dashed rgba(245, 158, 11, 0.6);
+      background: radial-gradient(circle, #000 60%, rgba(245, 158, 11, 0.25) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.35);
+      animation: spinRing 24s linear infinite;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    .brand-title {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--accent-gold);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Metrics HUD */
+    .metrics-bar {
+      display: flex;
+      gap: 1.5rem;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 0.55rem 1.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .metric-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .metric-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-gold);
+    }
+
+    .metric-val {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Side Control Panel */
+    .hud-controls {
+      pointer-events: auto;
+      position: absolute;
+      right: 1.8rem;
+      top: 5.5rem;
+      width: 320px;
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+
+    .hud-controls.collapsed {
+      transform: translateX(calc(100% + 2rem));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .panel-title {
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .control-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    .control-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 10px var(--accent-gold);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .control-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    /* Preset Palette Buttons */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 0.2rem;
+    }
+
+    .palette-btn {
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      padding: 0.45rem 0.2rem;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .palette-btn:hover, .palette-btn.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--accent-gold);
+      color: #fff;
+    }
+
+    /* Bottom HUD Instructions & Toggle */
+    .hud-footer {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .instructions-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 0.8rem 1.2rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .hud-action-btn {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 0.65rem 1.1rem;
+      border-radius: 12px;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .hud-action-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 860px) {
+      .metrics-bar { display: none; }
+      .hud-controls { width: calc(100% - 3.6rem); right: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fullscreen WebGL Simulation Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Interactive HUD Overlay -->
+  <div class="hud-layer">
+
+    <!-- Top Navigation Header -->
+    <header class="hud-header">
+      <div class="brand-block">
+        <div class="brand-ring"></div>
+        <div>
+          <h1 class="brand-title">SINGULARITY // ULTRA-HD</h1>
+          <div class="brand-subtitle">Relativistic Raymarched Kerr Geodesic Engine</div>
+        </div>
+      </div>
+
+      <!-- Live Astrophysics Telemetry -->
+      <div class="metrics-bar">
+        <div class="metric-item">
+          <span class="metric-dot"></span>
+          <span>SCHWARZSCHILD RADIUS:</span>
+          <span class="metric-val" id="val-rs">2.00 GM/c²</span>
+        </div>
+        <div class="metric-item">
+          <span>PHOTON SPHERE:</span>
+          <span class="metric-val">3.00 M</span>
+        </div>
+        <div class="metric-item">
+          <span>ISCO ORBIT:</span>
+          <span class="metric-val">6.00 M</span>
+        </div>
+        <div class="metric-item">
+          <span>FPS:</span>
+          <span class="metric-val" id="val-fps">60</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Right Side Parameters Panel -->
+    <aside class="hud-controls" id="hud-panel">
+      <div class="panel-header">
+        <span class="panel-title">Astrophysical Parameters</span>
+        <span style="font-size: 0.72rem; color: var(--accent-gold); font-family: var(--font-mono);">GLSL v3.0</span>
+      </div>
+
+      <!-- Gravitational Lensing Strength -->
+      <div class="control-row">
+        <div class="control-label">
+          <span>Lensing Curvature</span>
+          <span id="label-lensing">1.00x</span>
+        </div>
+        <input type="range" class="control-slider" id="slider-lensing" min="0.2" max="2.5" step="0.05" value="1.0">
+      </div>
+
+      <!-- Accretion Disk Speed -->
+      <div class="control-row">
+        <div class="control-label">
+          <span>Accretion Velocity</span>
+          <span id="label-speed">1.20 c</span>
+        </div>
+        <input type="range" class="control-slider" id="slider-speed" min="0.1" max="3.0" step="0.05" value="1.2">
+      </div>
+
+      <!-- Relativistic Doppler Beaming -->
+      <div class="control-row">
+        <div class="control-label">
+          <span>Doppler Beaming (Relativity)</span>
+          <span id="label-beaming">1.40x</span>
+        </div>
+        <input type="range" class="control-slider" id="slider-beaming" min="0.0" max="3.0" step="0.1" value="1.4">
+      </div>
+
+      <!-- Accretion Density / Glow -->
+      <div class="control-row">
+        <div class="control-label">
+          <span>Photon Ring & Disk Exposure</span>
+          <span id="label-exposure">1.15</span>
+        </div>
+        <input type="range" class="control-slider" id="slider-exposure" min="0.4" max="2.5" step="0.05" value="1.15">
+      </div>
+
+      <!-- Spectral Palette Selection -->
+      <div class="control-row">
+        <div class="control-label">
+          <span>Accretion Thermal Palette</span>
+        </div>
+        <div class="palette-grid">
+          <button class="palette-btn active" data-preset="0">Gargantua</button>
+          <button class="palette-btn" data-preset="1">Infrared</button>
+          <button class="palette-btn" data-preset="2">Quantum</button>
+          <button class="palette-btn" data-preset="3">Neon X-Ray</button>
+        </div>
+      </div>
+
+      <!-- Audio Cosmic Hum Generator -->
+      <button class="hud-action-btn" id="btn-sound" style="justify-content: center; margin-top: 0.4rem;">
+        <span id="sound-icon">🔈</span>
+        <span id="sound-text">Enable Gravitational Drone</span>
+      </button>
+    </aside>
+
+    <!-- Bottom Action Controls -->
+    <footer class="hud-footer">
+      <div class="instructions-card">
+        <span>🖱 <strong>Drag</strong> to orbit spacetime</span>
+        <span>🔍 <strong>Scroll</strong> to travel radial distance</span>
+        <span>⚡ Real-time curved light geodesic simulation</span>
+      </div>
+
+      <div style="display: flex; gap: 0.6rem;">
+        <button class="hud-action-btn" id="btn-cinematic">
+          <span>🎬</span> Auto-Orbit
+        </button>
+        <button class="hud-action-btn" id="btn-toggle-hud">
+          <span>⚙</span> Panel
+        </button>
+        <button class="hud-action-btn" id="btn-fullscreen">
+          <span>⛶</span> Fullscreen
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- =====================================================================
+       GLSL RELATIVISTIC SHADER SUITE
+       ===================================================================== -->
+  <script>
+    // Vertex Shader: Screen quad pass-through
+    const vertexShader = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position, 1.0);
+      }
+    `;
+
+    // Fragment Shader: Relativistic curved geodesic raymarching with accretion disk Doppler shift & photon sphere
+    const fragmentShader = `
+      precision highp float;
+      varying vec2 vUv;
+
+      uniform vec2 u_resolution;
+      uniform float u_time;
+      uniform vec3 u_camPos;
+      uniform vec3 u_camTarget;
+      uniform float u_lensing;
+      uniform float u_speed;
+      uniform float u_beaming;
+      uniform float u_exposure;
+      uniform int u_palette;
+
+      #define PI 3.14159265359
+      #define RS 1.0            // Schwarzschild radius (2GM/c^2)
+      #define R_PHOTON 1.5      // Photon sphere radius (1.5 Rs)
+      #define R_ISCO 2.6        // Innermost Stable Circular Orbit
+      #define R_DISK_OUT 8.2    // Outer rim of accretion disk
+      #define STEPS 120
+
+      // High quality 2D/3D hash & noise
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i + vec2(0.0,0.0)), hash(i + vec2(1.0,0.0)), u.x),
+                   mix(hash(i + vec2(0.0,1.0)), hash(i + vec2(1.0,1.0)), u.x), u.y);
+      }
+
+      float fbm(vec2 p) {
+        float val = 0.0;
+        float amp = 0.52;
+        mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
+        for(int i = 0; i < 5; i++) {
+          val += amp * noise(p);
+          p = rot * p * 2.08;
+          amp *= 0.48;
+        }
+        return val;
+      }
+
+      // Procedural Cosmic Starfield & Nebula
+      vec3 getCosmicBackground(vec3 dir) {
+        vec3 col = vec3(0.005, 0.006, 0.012);
+
+        // Star generation
+        vec3 p = dir * 180.0;
+        float n = hash(floor(p.xy + p.z * 17.0));
+        if (n > 0.993) {
+          float starBrightness = pow((n - 0.993) / 0.007, 7.0) * 1.8;
+          vec3 starColor = mix(vec3(0.7, 0.8, 1.0), vec3(1.0, 0.8, 0.6), hash(p.xy));
+          col += starColor * starBrightness;
+        }
+
+        // Faint cosmic gas clouds
+        float nebula = fbm(dir.xy * 2.5 + vec2(dir.z * 1.5, 0.0));
+        col += vec3(0.015, 0.02, 0.04) * nebula;
+        return col;
+      }
+
+      // Thermal Color Presets for Accretion Material
+      vec3 getAccretionColor(float temp, float doppler) {
+        vec3 col = vec3(0.0);
+        float t = clamp(temp * doppler, 0.0, 3.5);
+
+        if (u_palette == 0) {
+          // Gargantua Cinematic Gold (Interstellar)
+          col = mix(vec3(0.9, 0.25, 0.04), vec3(1.0, 0.65, 0.15), clamp(t * 0.6, 0.0, 1.0));
+          col = mix(col, vec3(1.0, 0.95, 0.85), clamp(t - 1.2, 0.0, 1.0));
+          col += vec3(0.4, 0.5, 0.7) * pow(clamp(t * 0.4, 0.0, 1.0), 3.0);
+        } else if (u_palette == 1) {
+          // Deep Infrared
+          col = mix(vec3(0.4, 0.02, 0.01), vec3(0.95, 0.15, 0.02), clamp(t * 0.7, 0.0, 1.0));
+          col = mix(col, vec3(1.0, 0.8, 0.2), clamp(t - 1.0, 0.0, 1.0));
+        } else if (u_palette == 2) {
+          // Quantum Cyan / Hawking
+          col = mix(vec3(0.02, 0.2, 0.4), vec3(0.1, 0.7, 0.9), clamp(t * 0.6, 0.0, 1.0));
+          col = mix(col, vec3(0.8, 0.95, 1.0), clamp(t - 1.1, 0.0, 1.0));
+        } else {
+          // High-Energy Neon X-Ray (Violet/Magenta)
+          col = mix(vec3(0.4, 0.02, 0.5), vec3(0.8, 0.1, 0.9), clamp(t * 0.6, 0.0, 1.0));
+          col = mix(col, vec3(0.2, 0.9, 1.0), clamp(t - 1.1, 0.0, 1.0));
+        }
+
+        return col;
+      }
+
+      void main() {
+        // Normalized coordinates [-1, 1] corrected for aspect ratio
+        vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution) / min(u_resolution.x, u_resolution.y);
+
+        // Camera Ray construction
+        vec3 ro = u_camPos;
+        vec3 forward = normalize(u_camTarget - ro);
+        vec3 right = normalize(cross(forward, vec3(0.0, 1.0, 0.0)));
+        vec3 up = cross(right, forward);
+        vec3 rd = normalize(forward + uv.x * right + uv.y * up);
+
+        // Raymarching variables
+        vec3 rayPos = ro;
+        vec3 rayDir = rd;
+        vec3 accumColor = vec3(0.0);
+        float stepSize = 0.09;
+        bool hitHorizon = false;
+        float diskTransmittance = 1.0;
+
+        // Curved Geodesic Step Loop
+        for(int i = 0; i < STEPS; i++) {
+          float r = length(rayPos);
+
+          // 1. Check Event Horizon Absorption
+          if (r < RS * 1.02) {
+            hitHorizon = true;
+            break;
+          }
+
+          // 2. Gravitational Deflection (Newtonian + 1st order Einstein General Relativity approximation)
+          // Deflection acceleration dV ~ -1.5 * Rs * lensing / r^3
+          vec3 gravityDir = -normalize(rayPos);
+          float gFactor = (1.5 * RS * u_lensing) / (r * r);
+          rayDir = normalize(rayDir + gravityDir * gFactor * stepSize);
+
+          // Adaptive stepping: finer steps near the photon sphere and horizon
+          stepSize = clamp(r * 0.038, 0.028, 0.28);
+          vec3 nextPos = rayPos + rayDir * stepSize;
+
+          // 3. Volumetric Accretion Disk Sample (Intersection with plane Y = 0)
+          if ((rayPos.y * nextPos.y) < 0.0) {
+            // Find intersection point on disk plane
+            float tPlane = -rayPos.y / rayDir.y;
+            vec3 hitPos = rayPos + rayDir * tPlane;
+            float rDisk = length(hitPos);
+
+            if (rDisk > R_ISCO && rDisk < R_DISK_OUT) {
+              // Normalized radial coordinate in disk
+              float normR = (rDisk - R_ISCO) / (R_DISK_OUT - R_ISCO);
+
+              // Angular coordinate in disk
+              float angle = atan(hitPos.z, hitPos.x);
+
+              // Relativistic Orbital Keplarian Velocity: omega ~ 1 / r^1.5
+              float omega = (u_speed * 1.6) / pow(rDisk, 1.5);
+              float rotAngle = angle - u_time * omega;
+
+              // Spiral density pattern
+              vec2 diskUV = vec2(rDisk * 1.4, rotAngle * 3.0 / PI);
+              float noiseDensity = fbm(diskUV * 1.8 + vec2(rDisk * 0.4, 0.0));
+              noiseDensity = smoothstep(0.18, 0.85, noiseDensity);
+
+              // Radial density profile (sharp peak near inner orbit, fading gently to outer edge)
+              float radialFade = sin(normR * PI);
+              radialFade = pow(radialFade, 0.7);
+
+              // Relativistic Doppler Beaming:
+              // Orbital velocity direction is (-sin(angle), 0, cos(angle))
+              vec3 orbitalVel = normalize(vec3(-hitPos.z, 0.0, hitPos.x));
+              float beta = 0.65 * clamp(u_beaming, 0.0, 2.5) / sqrt(rDisk); // relativistic fraction of c
+              float cosTheta = dot(rayDir, orbitalVel);
+              // Doppler factor delta = 1 / (gamma * (1 - beta * cosTheta))
+              float gamma = 1.0 / sqrt(1.0 - beta * beta);
+              float doppler = 1.0 / (gamma * (1.0 - beta * cosTheta));
+              doppler = pow(doppler, 3.2); // Intensity scales as D^3 to D^4
+
+              // Thermal temperature emission
+              float thermal = radialFade * (0.8 + 1.2 * noiseDensity) * (3.2 / rDisk);
+              vec3 emission = getAccretionColor(thermal, doppler) * noiseDensity * radialFade;
+
+              // Accumulate emission along ray
+              float opticalDepth = (1.0 - exp(-thermal * 1.8)) * diskTransmittance;
+              accumColor += emission * opticalDepth * u_exposure;
+              diskTransmittance *= (1.0 - opticalDepth * 0.95);
+
+              if (diskTransmittance < 0.02) break;
+            }
+          }
+
+          // 4. Photon Sphere Glow Accumulation (Thin intense ring of orbiting light at 1.5 Rs)
+          float photonDist = abs(r - R_PHOTON);
+          if (photonDist < 0.22) {
+            float photonGlow = exp(-photonDist * 16.0) * 0.045 * u_exposure;
+            accumColor += vec3(1.0, 0.85, 0.6) * photonGlow * diskTransmittance;
+          }
+
+          rayPos = nextPos;
+
+          // Break early if ray has escaped beyond outer accretion bounds
+          if (r > R_DISK_OUT * 1.6 && dot(rayPos, rayDir) > 0.0) {
+            break;
+          }
+        }
+
+        // If ray escaped to infinity without falling into horizon, blend with background stars
+        if (!hitHorizon) {
+          vec3 starfield = getCosmicBackground(rayDir);
+          accumColor += starfield * diskTransmittance;
+        } else {
+          // Inner Event Horizon shadow edge softening
+          accumColor *= (1.0 - exp(-max(0.0, length(rayPos) - RS) * 12.0));
+        }
+
+        // Cinematic Tonemapping & Soft Bloom Exposure
+        accumColor = vec3(1.0) - exp(-accumColor * 1.2);
+        // Vignette
+        float vignette = 1.0 - 0.25 * length(uv);
+        accumColor *= vignette;
+
+        gl_FragColor = vec4(accumColor, 1.0);
+      }
+    `;
+
+    /* =====================================================================
+       THREE.JS SETUP & APPLICATION CONTROLLER
+       ===================================================================== */
+    const canvas = document.getElementById('webgl-canvas');
+    let renderer, scene, camera, material;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    // Camera Spherical Coordinates
+    let camDistance = 14.5;
+    let camPolar = 1.32;      // Altitude angle
+    let camAzimuth = 0.45;    // Azimuthal orbit angle
+    let isDragging = false;
+    let prevMouseX = 0, prevMouseY = 0;
+    let cinematicOrbit = false;
+
+    // Performance telemetry
+    let lastTime = performance.now();
+    let frameCount = 0;
+    const fpsElement = document.getElementById('val-fps');
+
+    // Uniform Values
+    const uniforms = {
+      u_resolution: { value: new THREE.Vector2(width, height) },
+      u_time: { value: 0.0 },
+      u_camPos: { value: new THREE.Vector3() },
+      u_camTarget: { value: new THREE.Vector3(0, 0, 0) },
+      u_lensing: { value: 1.0 },
+      u_speed: { value: 1.2 },
+      u_beaming: { value: 1.4 },
+      u_exposure: { value: 1.15 },
+      u_palette: { value: 0 }
+    };
+
+    function initWebGL() {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.0));
+
+      scene = new THREE.Scene();
+      camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+      material = new THREE.ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        uniforms,
+        depthWrite: false,
+        depthTest: false
+      });
+
+      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+      scene.add(quad);
+
+      updateCameraPosition();
+      setupEvents();
+      setupHUDControls();
+      animate(0);
+    }
+
+    function updateCameraPosition() {
+      // Clamp polar angle to avoid pole flips
+      camPolar = Math.max(0.08, Math.min(Math.PI - 0.08, camPolar));
+      camDistance = Math.max(4.0, Math.min(26.0, camDistance));
+
+      const x = camDistance * Math.sin(camPolar) * Math.cos(camAzimuth);
+      const y = camDistance * Math.cos(camPolar);
+      const z = camDistance * Math.sin(camPolar) * Math.sin(camAzimuth);
+
+      uniforms.u_camPos.value.set(x, y, z);
+    }
+
+    /* -----------------------------------------------------------
+       EVENT HANDLERS & MOUSE ORBIT CONTROLS
+       ----------------------------------------------------------- */
+    function setupEvents() {
+      window.addEventListener('resize', () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.0));
+        uniforms.u_resolution.value.set(width, height);
+      });
+
+      // Mouse drag rotation
+      canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const deltaX = e.clientX - prevMouseX;
+        const deltaY = e.clientY - prevMouseY;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+
+        camAzimuth -= deltaX * 0.005;
+        camPolar -= deltaY * 0.005;
+        cinematicOrbit = false;
+        document.getElementById('btn-cinematic').style.background = '';
+        updateCameraPosition();
+      });
+
+      // Mouse wheel zoom
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camDistance += e.deltaY * 0.012;
+        updateCameraPosition();
+      }, { passive: false });
+
+      // Touch Controls for Mobile
+      let touchStartDist = 0;
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          prevMouseX = e.touches[0].clientX;
+          prevMouseY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          touchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && isDragging) {
+          const deltaX = e.touches[0].clientX - prevMouseX;
+          const deltaY = e.touches[0].clientY - prevMouseY;
+          prevMouseX = e.touches[0].clientX;
+          prevMouseY = e.touches[0].clientY;
+          camAzimuth -= deltaX * 0.006;
+          camPolar -= deltaY * 0.006;
+          updateCameraPosition();
+        } else if (e.touches.length === 2) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          camDistance -= (dist - touchStartDist) * 0.03;
+          touchStartDist = dist;
+          updateCameraPosition();
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', () => { isDragging = false; });
+    }
+
+    /* -----------------------------------------------------------
+       HUD INTERFACE & PARAMETER BINDINGS
+       ----------------------------------------------------------- */
+    function setupHUDControls() {
+      // Sliders
+      const bindSlider = (sliderId, labelId, uniformKey, suffix = '') => {
+        const slider = document.getElementById(sliderId);
+        const label = document.getElementById(labelId);
+        slider.addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          uniforms[uniformKey].value = val;
+          label.textContent = val.toFixed(2) + suffix;
+        });
+      };
+
+      bindSlider('slider-lensing', 'label-lensing', 'u_lensing', 'x');
+      bindSlider('slider-speed', 'label-speed', 'u_speed', ' c');
+      bindSlider('slider-beaming', 'label-beaming', 'u_beaming', 'x');
+      bindSlider('slider-exposure', 'label-exposure', 'u_exposure');
+
+      // Palette Presets
+      const paletteBtns = document.querySelectorAll('.palette-btn');
+      paletteBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          paletteBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          uniforms.u_palette.value = parseInt(btn.dataset.preset);
+        });
+      });
+
+      // Cinematic Auto-Orbit Button
+      const btnCinematic = document.getElementById('btn-cinematic');
+      btnCinematic.addEventListener('click', () => {
+        cinematicOrbit = !cinematicOrbit;
+        btnCinematic.style.background = cinematicOrbit ? 'rgba(245, 158, 11, 0.25)' : '';
+      });
+
+      // Panel Toggle
+      const panel = document.getElementById('hud-panel');
+      document.getElementById('btn-toggle-hud').addEventListener('click', () => {
+        panel.classList.toggle('collapsed');
+      });
+
+      // Fullscreen Toggle
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      });
+
+      // Web Audio Gravitational Drone Synthesizer
+      let audioCtx, osc1, osc2, gainNode;
+      const soundBtn = document.getElementById('btn-sound');
+      soundBtn.addEventListener('click', () => {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          
+          osc1 = audioCtx.createOscillator();
+          osc2 = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          gainNode = audioCtx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(55, audioCtx.currentTime); // Low A
+
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(55.4, audioCtx.currentTime); // Subtle beating detune
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(140, audioCtx.currentTime);
+
+          gainNode.gain.setValueAtTime(0.18, audioCtx.currentTime);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+
+          osc1.start();
+          osc2.start();
+
+          document.getElementById('sound-icon').textContent = '🔊';
+          document.getElementById('sound-text').textContent = 'Silence Cosmic Drone';
+          soundBtn.style.background = 'rgba(245, 158, 11, 0.2)';
+        } else {
+          if (audioCtx.state === 'running') {
+            audioCtx.suspend();
+            document.getElementById('sound-icon').textContent = '🔈';
+            document.getElementById('sound-text').textContent = 'Resume Cosmic Drone';
+            soundBtn.style.background = '';
+          } else {
+            audioCtx.resume();
+            document.getElementById('sound-icon').textContent = '🔊';
+            document.getElementById('sound-text').textContent = 'Silence Cosmic Drone';
+            soundBtn.style.background = 'rgba(245, 158, 11, 0.2)';
+          }
+        }
+      });
+    }
+
+    /* -----------------------------------------------------------
+       RENDER & SIMULATION LOOP
+       ----------------------------------------------------------- */
+    function animate(timestamp) {
+      requestAnimationFrame(animate);
+
+      const timeSec = timestamp * 0.001;
+      uniforms.u_time.value = timeSec;
+
+      // Smooth auto-orbiting camera
+      if (cinematicOrbit) {
+        camAzimuth += 0.0035;
+        updateCameraPosition();
+      }
+
+      renderer.render(scene, camera);
+
+      // FPS Counter calculation
+      frameCount++;
+      const now = performance.now();
+      if (now - lastTime >= 1000) {
+        fpsElement.textContent = Math.round((frameCount * 1000) / (now - lastTime));
+        frameCount = 0;
+        lastTime = now;
+      }
+    }
+
+    // Launch simulation on load
+    window.addEventListener('DOMContentLoaded', initWebGL);
+  </script>
+</body>
+</html>
+

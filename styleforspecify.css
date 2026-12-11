@@ -1,0 +1,46 @@
+#Heading1{
+    background-color: green; 
+       height:120px;
+        width:300px;
+}/*(1,0,0)=(Id,class,element)*/
+#Box1{
+    background-color: blue;
+}/*(1,0,0)=(Id,class,element)*/
+#Box1>p{
+    background-color: yellow;
+}
+#Box2{
+    background-color: orange;
+    width:50vmin;
+    height:20vmin;
+}/*(1,0,0)=(Id,class,element)*/
+/*ye jo upar vmin aur vmax hai wo screen ki height aur width ke hisab se size ko adjust karte hai*/
+/*jaise agar vmin liya to jo height aur width m min hoga wo use karega*/
+#Box2>p{
+    background-color: pink;
+}
+#Box4{
+    font-size: 18px;
+}
+#Box4>p{
+    background-color: brown;
+    font-size: 2em;
+    }
+#Span4{
+    background-color: lawngreen;
+    font-size: 2em;
+}
+#Box3{
+    background-color: purple;
+    font-size: 2rem;
+}
+#Span3{
+    background-color: violet;
+    font-size: 2rem;
+}
+h1{
+    background-color: aqua;
+}/*(1,0,1)=(Id,class,element)*/
+.headings{
+    background-color: red;
+}/*(0,1,0)=(Id,class,element)*/

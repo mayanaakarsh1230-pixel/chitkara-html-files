@@ -1,0 +1,30 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Document</title>
+    <style>
+        #box1 {
+            width: 100px;
+            height: 200px;
+            background-color: red;
+           /* transition-property: background-color, width;
+            transition-duration: 2000ms;
+            transition-timing-function: ease-in-out;*/
+            /*transition-delay: 1000ms;*/
+            /* ye jo niche likha hai wo tb use karna jab aapko multiple properties ko transition karna ho */
+            cursor: pointer;
+            transition:width, 1s ease-in-out 1s;*/
+        }
+        #box1:hover{
+            background-color:rgb(74, 219, 255);
+            width:50px;
+            transform: rotateX(45deg) rotateY(45deg) rotateZ(45deg) translate3d(100px, 0, 0);
+
+        }
+    </style>
+    </head>
+    <body>
+<div id="box1"></div>
+        </body>
+</html>

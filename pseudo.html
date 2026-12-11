@@ -1,0 +1,134 @@
+<!--link,hover, active,visited,focus,first-child,last-child,nth-child-->
+<html>
+    <head>
+        <title></title>
+        <style>
+            a:link{
+                color:rgb(53, 40, 197);
+            background-color:rgb(220, 166, 166);
+            padding: 10px;
+            }
+            a:hover{
+                color:aliceblue;
+            }
+            a:active{
+                color:rgb(255, 0, 0);
+            }
+            a:visited{
+                color:rgb(205, 255, 220);
+            }
+            ul li:first-child{
+                color:blue;
+            }
+            ul li:last-child{
+                background-color:rgb(166, 137, 137);
+            }
+            ul li:nth-child(2n)
+            {
+                color:red;
+            }
+            input:focus{
+                outline:none;
+                background-color:rgb(255, 198, 198);
+                color:aqua;
+                border:2px;
+            }
+            #parent{
+                width: 100px;
+                height: 100px;
+            }
+            #child{
+                width: 100px;
+                height: 100px;
+                background-color:rgb(10, 8, 67);
+                transition: transform 2s ease;
+                animation-name: abc;
+                animation-timing-function: ease-in-out;
+                animation-delay: 0s;
+                animation-duration: 2s;
+                animation-iteration-count: infinite;
+                animation-direction: alternate;
+                animation-fill-mode: both;
+                animation-play-state: default;
+                
+            }
+            #parent:hover #child{
+                transform: translate(500px);
+                transition: transform 2s ease 1s;
+            }
+            h1::first-letter{
+                color:rgb(255, 0, 0);
+                font-size: 50px;
+            }
+            p::first-line{
+                background-color:rgb(192, 177, 177);
+                color:rgb(137, 109, 220);
+                font-size: 20px;
+            }
+            h1::before{
+                content:"Hello";
+                color:rgb(27, 119, 179);
+            }
+            .require::after{
+                content:"*";
+                color:red;
+            }
+            p::selection{
+                background-color:rgb(6, 5, 5);
+                color:rgb(169, 255, 56);
+            }
+            @keyframes move{
+                from{
+                    background-color:red;
+                    transform: translateX(0);
+                }
+                to{
+                    background-color:blue;
+                    transform: translateX(100vh);}
+            }
+            @keyframes abc{
+                0%{
+                   
+                    transform: translateX(0);
+                }
+                33%{
+                          transform: translateX(100px);
+                }
+                66%{
+                     
+                    transform: translateX(100px) translateY(100px);
+                }
+                100%{
+                     
+                    transform: translateX(100px) translateY(100px);
+                }
+            }
+            /*before and after*/
+        </style>
+    </head>
+    <body>
+        <div id="parent">
+            <div id="child"></div>
+        </div>
+        <h1>Learning pseudo classes</h1>
+        <p>In this page we will learn about pseudo classes like link, hover, active, visited, focus, first-child, last-child, nth-child</p>
+        <a href="loo.jpg">Click Here</a>
+        <ul>
+            <li>Child1</li>
+            <li>Child2</li>
+            <li>Child3</li>
+            <li>Child4</li>
+            <li>Child5</li>
+        </ul>
+        <ul>
+            <li>Child1</li>
+            <li>Child2</li>
+            <li>Child3</li>
+            <li>Child4</li> 
+            <li>Child5</li>
+        </ul>
+        <label class="require">Enter your Email
+        <input type="email" placeholder="enter valid email" name="email">
+        </label>
+    </body>
+</html>
